@@ -1,1 +1,2 @@
-# quaysidetos-vm-production-release
+# quayside-tos-releases
+Updated Released file for Local Quayside TOS 

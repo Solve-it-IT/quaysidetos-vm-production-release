@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quayside TOS — Connect to Server</title>
+<style>
+  :root{
+    --bg:#e4eaf1;
+    --card:#f7f9fc;
+    --surface:#edf2f7;
+    --navy:#1b365d;
+    --navy-hover:#254b80;
+    --ink:#1e293b;
+    --mut:#5b6b7c;
+    --line:#cbd5e1;
+    --ok-bg:#e6f4ec;
+    --ok-ink:#1b5e3a;
+    --ok-line:#b7dec7;
+    --bad-bg:#fbeaea;
+    --bad-ink:#9b2c2c;
+    --bad-line:#e7bcbc;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    padding:28px 20px;
+    background:linear-gradient(180deg,#dce4ee 0%,var(--bg) 100%);
+    color:var(--ink);
+    font:14px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{
+    width:100%;
+    max-width:540px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 16px 40px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05);
+  }
+  .hdr{
+    background:linear-gradient(135deg,#162c4d 0%,var(--navy) 100%);
+    color:#f8fafc;
+    padding:22px 26px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:1px solid rgba(255,255,255,.10);
+  }
+  .logo{
+    width:40px;
+    height:40px;
+    border-radius:9px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.20);
+    display:grid;
+    place-items:center;
+    flex:0 0 40px;
+  }
+  .logo svg{width:22px;height:22px;stroke:#f8fafc;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hdr h1{margin:0;font-size:18px;font-weight:650;letter-spacing:-.01em;color:#fff}
+  .hdr p{margin:2px 0 0;font-size:12.5px;color:#b8c8dc}
+
+  .body{padding:24px 26px 22px}
+
+  .sec-lbl{
+    font-size:11.5px;
+    font-weight:650;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--mut);
+    margin:0 0 8px;
+  }
+
+  .modes{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .mbtn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 10px;
+    color:var(--ink);
+    cursor:pointer;
+    text-align:left;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    transition:background .15s,border-color .15s,box-shadow .15s;
+  }
+  .mbtn:hover{border-color:#94a3b8;background:#f1f5f9}
+  .mbtn.on{
+    background:#fff;
+    border-color:var(--navy);
+    box-shadow:0 0 0 1px var(--navy),0 2px 6px rgba(27,54,93,.10);
+  }
+  .mbtn .mt{display:flex;align-items:center;gap:6px;font-weight:650;font-size:13px;color:var(--ink)}
+  .mbtn .mt svg{width:15px;height:15px;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 15px}
+  .mbtn.on .mt{color:var(--navy)}
+  .mbtn.on .mt svg{stroke:var(--navy)}
+  .mbtn small{font-size:11.5px;color:var(--mut)}
+
+  .field{margin-bottom:14px}
+  .field label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:5px;
+  }
+  .row{display:flex;gap:8px;align-items:center}
+  input,select{
+    width:100%;
+    padding:9px 11px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font:13.5px/1.35 inherit;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,select:focus{
+    outline:none;
+    border-color:var(--navy);
+    box-shadow:0 0 0 3px rgba(27,54,93,.12);
+  }
+  select#proto{width:104px;flex:0 0 104px;background:var(--surface);font-weight:500}
+  select#proto:disabled{color:var(--mut);cursor:default}
+  .helper{margin-top:5px;font-size:12px;color:var(--mut)}
+
+  .chk{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:6px 0 18px;
+    font-size:13px;
+    color:var(--ink);
+    cursor:pointer;
+    user-select:none;
+  }
+  .chk input{width:15px;height:15px;margin:0;accent-color:var(--navy);cursor:pointer}
+
+  .acts{display:flex;gap:10px}
+  button.btn{
+    flex:1;
+    padding:10px 16px;
+    border-radius:7px;
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:#fff;
+    font:600 13.5px/1.2 inherit;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  button.btn:hover{background:var(--navy-hover)}
+  button.btn:disabled{opacity:.55;cursor:wait}
+  button.sec{
+    padding:10px 15px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font:600 13.5px/1.2 inherit;
+    cursor:pointer;
+    transition:background .15s,border-color .15s;
+  }
+  button.sec:hover{background:var(--surface);border-color:#94a3b8}
+
+  .msg{
+    margin-top:14px;
+    padding:10px 12px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:500;
+    display:none;
+  }
+  .msg.ok{display:block;background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-ink)}
+  .msg.bad{display:block;background:var(--bad-bg);border:1px solid var(--bad-line);color:var(--bad-ink)}
+
+  .saved{
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .pitem{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:9px 12px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:#fff;
+    margin-bottom:7px;
+    transition:border-color .15s;
+  }
+  .pitem:hover{border-color:#94a3b8}
+  .pitem .pi{min-width:0;flex:1;cursor:pointer}
+  .pitem b{display:block;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pitem small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pitem button{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:6px;
+    padding:5px 10px;
+    cursor:pointer;
+    font:600 12px/1.2 inherit;
+  }
+  .pitem button:hover{background:#e2e8f0;border-color:#94a3b8}
+  .pitem button.del{background:transparent;color:var(--mut);padding:5px 8px}
+  .pitem button.del:hover{color:var(--bad-ink);border-color:var(--bad-line);background:var(--bad-bg)}
+
+  .foot{
+    padding:12px 26px;
+    background:var(--surface);
+    border-top:1px solid var(--line);
+    font-size:12px;
+    color:var(--mut);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .kbd{
+    display:inline-block;
+    padding:1px 6px;
+    border-radius:4px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-weight:600;
+    font-size:11.5px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hdr">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M5 12H2a10 10 0 0 0 20 0h-3M8 10h8"/></svg>
+    </div>
+    <div>
+      <h1>Quayside TOS</h1>
+      <p>Terminal Operations Desktop Client</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="sec-lbl">Connection Type</div>
+    <div class="modes" id="modes">
+      <button type="button" class="mbtn on" data-m="local">
+        <span class="mt">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+          Local Server
+        </span>
+        <small>On-site network</small>
+      </button>
+      <button type="button" class="mbtn" data-m="vps">
+        <span class="mt">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          Cloud VPS
+        </span>
+        <small>Private server</small>
+      </button>
+      <button type="button" class="mbtn" data-m="cloud">
+        <span class="mt">
+          <svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          Quayside Cloud
+        </span>
+        <small>Managed domain</small>
+      </button>
+    </div>
+
+    <form id="f">
+      <div class="field">
+        <label id="hostLbl" for="host">Local Server Address</label>
+        <div class="row">
+          <select id="proto" aria-label="Protocol">
+            <option value="http">http://</option>
+            <option value="https">https://</option>
+          </select>
+          <input id="host" placeholder="192.168.1.50" required autofocus>
+        </div>
+        <div class="helper" id="hostHelp">Default port 8080 is added automatically if you only enter the IP address.</div>
+      </div>
+
+      <div class="field">
+        <label for="pname">Workspace Name <span style="font-weight:400;color:var(--mut)">(optional)</span></label>
+        <input id="pname" placeholder="e.g. Main Jetty Weighbridge">
+      </div>
+
+      <label class="chk">
+        <input type="checkbox" id="auto" checked>
+        Connect automatically next time this app opens
+      </label>
+
+      <div class="acts">
+        <button type="button" class="sec" id="testBtn">Test Connection</button>
+        <button type="submit" class="btn" id="goBtn">Connect</button>
+      </div>
+    </form>
+
+    <div id="msg" class="msg"></div>
+
+    <div class="saved" id="savedBox" style="display:none">
+      <div class="sec-lbl">Recent Servers</div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Switch servers anytime</span>
+    <span><span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">S</span></span>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let mode = 'local';
+
+const MODE_UI = {
+  local: {
+    proto: 'http',
+    lockProto: false,
+    ph: '192.168.1.50',
+    lbl: 'Local Server Address',
+    help: 'Default port 8080 is added automatically if you only enter the IP address.'
+  },
+  vps: {
+    proto: 'https',
+    lockProto: false,
+    ph: 'terminal.company.com or 203.0.113.10:8080',
+    lbl: 'Cloud VPS Address',
+    help: 'Supports secure HTTPS domains or direct IP addresses with port.'
+  },
+  cloud: {
+    proto: 'https',
+    lockProto: true,
+    ph: 'tos.yourterminal.com',
+    lbl: 'Cloud Domain',
+    help: 'Enter your Quayside Cloud domain name (secured via HTTPS).'
+  }
+};
+
+function setMode(m, keepHost = false) {
+  mode = m;
+  document.querySelectorAll('.mbtn').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  const ui = MODE_UI[m] || MODE_UI.local;
+  $('#proto').value = ui.proto;
+  $('#proto').disabled = ui.lockProto;
+  $('#host').placeholder = ui.ph;
+  $('#hostLbl').textContent = ui.lbl;
+  $('#hostHelp').textContent = ui.help;
+  if (!keepHost) $('#host').focus();
+}
+
+function showMsg(text, ok) {
+  const el = $('#msg');
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'bad');
+}
+
+function renderProfiles(cfg) {
+  const list = cfg.profiles || [];
+  $('#savedBox').style.display = list.length ? 'block' : 'none';
+  $('#savedList').innerHTML = list.map((p, i) => `
+    <div class="pitem">
+      <div class="pi" data-pick="${i}">
+        <b>${p.name}</b>
+        <small>${p.url}</small>
+      </div>
+      <button type="button" data-go="${i}">Open</button>
+      <button type="button" class="del" data-del="${p.url}" title="Remove">×</button>
+    </div>
+  `).join('');
+
+  $('#savedList').onclick = async (e) => {
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const next = await window.quaysideClient.deleteProfile(del.dataset.del);
+      return renderProfiles(next);
+    }
+    const go = e.target.closest('[data-go]');
+    if (go) {
+      const p = list[+go.dataset.go];
+      if (!p) return;
+      await window.quaysideClient.connect({
+        mode: p.mode,
+        host: p.url,
+        protocol: p.protocol,
+        name: p.name,
+        autoConnect: $('#auto').checked
+      });
+      return;
+    }
+    const pick = e.target.closest('[data-pick]');
+    if (pick) {
+      const p = list[+pick.dataset.pick];
+      if (!p) return;
+      setMode(p.mode || 'local', true);
+      $('#proto').value = p.protocol || 'https';
+      $('#host').value = p.host || p.url.replace(/^https?:\/\//, '');
+      $('#pname').value = p.name || '';
+    }
+  };
+}
+
+document.querySelectorAll('.mbtn').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+
+$('#testBtn').onclick = async () => {
+  showMsg('Checking server availability…', true);
+  const res = await window.quaysideClient.testConnection({
+    mode,
+    host: $('#host').value,
+    protocol: $('#proto').value
+  });
+  if (res.ok) showMsg(`Connected to ${res.name} (${res.url})`, true);
+  else showMsg(`Unable to reach server: ${res.error}`, false);
+};
+
+$('#f').onsubmit = async (e) => {
+  e.preventDefault();
+  $('#goBtn').disabled = true;
+  try {
+    const res = await window.quaysideClient.connect({
+      mode,
+      host: $('#host').value,
+      protocol: $('#proto').value,
+      name: $('#pname').value,
+      autoConnect: $('#auto').checked
+    });
+    showMsg(res.needsRelaunch ? 'Preparing local device connection…' : 'Opening workspace…', true);
+  } catch (err) {
+    showMsg(err.message || 'Please enter a valid server address.', false);
+    $('#goBtn').disabled = false;
+  }
+};
+
+window.quaysideClient.onLauncherError((msg) => showMsg(msg, false));
+
+(async () => {
+  const cfg = await window.quaysideClient.getConfig();
+  $('#auto').checked = cfg.autoConnect !== false;
+  if (cfg.active) {
+    setMode(cfg.active.mode || 'local', true);
+    $('#proto').value = cfg.active.protocol || 'http';
+    $('#host').value = cfg.active.host || cfg.active.url.replace(/^https?:\/\//, '');
+    $('#pname').value = cfg.active.name || '';
+  }
+  renderProfiles(cfg);
+})();
+</script>
+</body>
+</html>
