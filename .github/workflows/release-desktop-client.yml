@@ -1,11 +1,13 @@
-name: Build & Release Quayside App (Desktop + Device Bridge)
+name: Build & Release Quayside App (Windows + Linux)
 
-# ONE merged installer per platform: workspace UI + built-in Device
-# Bridge (scale/camera/printer, Node port in quayside-desktop-client/
+# MAIN release workflow: Windows + Linux only. macOS is a separate
+# OPTIONAL workflow (release-macos-optional.yml) so a slow macOS
+# runner queue can never block a Windows/Linux release.
+# One merged installer: workspace UI + built-in Device Bridge
+# (scale/camera/printer, Node port in quayside-desktop-client/
 # bridge.js). No Python on the customer PC, no second install.
 # Windows NSIS asks install folder + per-user/all-users + role page.
-# macOS DMG = drag to Applications (or anywhere). Linux AppImage is
-# portable (run from chosen folder); .deb installs via package manager.
+# Linux AppImage is portable; .deb installs via package manager.
 
 on:
   push:
@@ -35,11 +37,10 @@ jobs:
         include:
           - os: windows-latest
             cmd: npm run build:win
-          - os: macos-latest
-            cmd: npm run build:mac
           - os: ubuntu-latest
             cmd: npm run build:linux
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,8 +62,7 @@ jobs:
         working-directory: quayside-desktop-client/dist
         run: |
           ls -la
-          if command -v sha256sum >/dev/null; then sha256sum Quayside-* > SHA256SUMS-${{ matrix.os }}.txt || true;
-          else shasum -a 256 Quayside-* > SHA256SUMS-${{ matrix.os }}.txt || true; fi
+          sha256sum Quayside-* > SHA256SUMS-${{ matrix.os }}.txt || true
           cat SHA256SUMS-${{ matrix.os }}.txt || true
       - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
@@ -81,25 +81,25 @@ jobs:
           make_latest: false
           generate_release_notes: true
           body: |
-            One merged Quayside app per platform — workspace + built-in
+            One merged Quayside app — workspace + built-in
             Device Bridge (Ethernet scale / IP camera / printer).
             No Python, no second install.
 
             - Windows: Quayside-Setup-*.exe — installer asks install
               folder, per-user/all-users, and PC role
               (Office / Weighbridge / Gate-Camera).
-            - macOS: Quayside-*.dmg (Apple Silicon + Intel) — drag to
-              Applications. Unsigned: right-click → Open first time.
             - Linux: Quayside-*.AppImage (portable, run from any
               folder) or .deb.
+            - macOS: built separately (optional workflow) and added
+              to this release when ready — Windows/Linux are not
+              delayed by the macOS runner queue.
             - First run: setup wizard chooses role, server, scale/
               camera/printer, with Test buttons + simulate mode.
             - Closing the window keeps the bridge in the tray.
 
-            Unsigned installers: Windows SmartScreen "More info →
-            Run anyway"; macOS Gatekeeper right-click → Open.
-            Verify SHA256SUMS-*.txt. Real IND570/camera/printer
-            hardware test still required on site.
+            Unsigned installers: Windows SmartScreen "More info ->
+            Run anyway". Verify SHA256SUMS-*.txt. Real
+            IND570/camera/printer hardware test still required.
           files: |
             quayside-desktop-client/dist/Quayside-*
             quayside-desktop-client/dist/SHA256SUMS-*.txt
