@@ -9,5 +9,10 @@ contextBridge.exposeInMainWorld('quaysideClient', {
   deleteProfile: (url) => ipcRenderer.invoke('cfg:delete-profile', url),
   onLauncherError: (cb) => ipcRenderer.on('launcher-error', (_e, msg) => cb(msg)),
   onSerialPorts: (cb) => ipcRenderer.on('serial-ports', (_e, ports) => cb(ports)),
-  chooseSerialPort: (portId) => ipcRenderer.send('serial-picker-choice', portId)
+  chooseSerialPort: (portId) => ipcRenderer.send('serial-picker-choice', portId),
+  setupGet: () => ipcRenderer.invoke('setup:get'),
+  setupSave: (payload) => ipcRenderer.invoke('setup:save', payload),
+  bridgeTest: (payload) => ipcRenderer.invoke('bridge:test', payload),
+  bridgeCameraTest: (payload) => ipcRenderer.invoke('bridge:camera-test', payload),
+  bridgePrinterTest: (payload) => ipcRenderer.invoke('bridge:printer-test', payload)
 });

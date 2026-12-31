@@ -2,7 +2,7 @@
   "name": "quayside-tos-client",
   "productName": "Quayside TOS",
   "version": "1.0.0",
-  "description": "Cross-platform desktop client for Quayside TOS (Local VM, Cloud VPS HTTP/HTTPS, Cloudflare)",
+  "description": "Quayside TOS merged app: workspace + built-in Device Bridge (scale/camera/printer) for Windows/macOS/Linux. No Python needed.",
   "homepage": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release",
   "author": {
     "name": "Quayside TOS",
@@ -14,7 +14,8 @@
     "build:win": "electron-builder --win --publish never",
     "build:mac": "electron-builder --mac --publish never",
     "build:linux": "electron-builder --linux --publish never",
-    "build:all": "electron-builder -mwl --publish never"
+    "build:all": "electron-builder -mwl --publish never",
+    "test": "node bridge.test.js"
   },
   "devDependencies": {
     "electron": "^45.6.0",
@@ -29,8 +30,10 @@
     },
     "files": [
       "main.js",
+      "bridge.js",
       "preload.js",
       "launcher.html",
+      "setup.html",
       "serial-picker.html",
       "package.json"
     ],
@@ -55,7 +58,14 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "allowElevation": true,
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "installerIcon": "build/icon.png",
+      "uninstallerIcon": "build/icon.png",
+      "artifactName": "Quayside-Setup-${version}.${ext}"
     },
     "mac": {
       "category": "public.app-category.business",
@@ -78,7 +88,8 @@
       "icon": "build/icon.png",
       "extendInfo": {
         "NSCameraUsageDescription": "Quayside TOS uses the camera for Gate Pass photos, OCR plate scanning, and QR codes."
-      }
+      },
+      "artifactName": "Quayside-${version}-${arch}.${ext}"
     },
     "linux": {
       "category": "Office",
@@ -99,7 +110,12 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "artifactName": "Quayside-${version}-${arch}.${ext}"
+    },
+    "artifactName": "Quayside-${version}-${os}-${arch}.${ext}",
+    "portable": {
+      "artifactName": "Quayside-Portable-${version}.${ext}"
     }
   }
 }

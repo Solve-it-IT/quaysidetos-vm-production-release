@@ -1,4 +1,21 @@
-# Quayside TOS — Cross-Platform Electron Desktop Client
+# Quayside TOS App — Desktop + Device Bridge merged (one installer)
+
+**This is now the single customer app for every platform.**
+Electron workspace + built-in Node Device Bridge (`bridge.js`:
+Ethernet scale IND570/other, IP-camera snapshot/stream, ESC/POS
+network printer, RFID) running in the main process on
+`127.0.0.1:8787`. No Python on the customer PC, no second install.
+Tray: closing the window keeps the bridge running. First-run
+wizard (`setup.html`): role Office/Weighbridge/Gate-Camera,
+server, devices, Test buttons, simulate mode, auto-start option.
+
+Installers (GitHub Actions matrix, electron-builder):
+Windows NSIS assisted (install folder + per-user/all-users +
+role page in `build/installer.nsh` + firewall 15131/8787),
+macOS DMG/zip arm64+x64, Linux AppImage/deb x64+arm64.
+Tests: `npm test` (bridge parser/endpoints, no Electron needed).
+
+---
 
 Desktop wrapper for **Quayside TOS** supporting:
 - **Local VM (LAN IP over HTTP)** — automatically unlocks Web Serial, Camera, and `crypto.randomUUID()` without `chrome://flags`

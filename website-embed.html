@@ -1,40 +1,25 @@
 <!-- Quayside TOS downloads — paste into the website downloads page.
-     All buttons link to GitHub Releases / the public repo; no files
-     are hosted on the website. NOTE: releases/latest/download/<file>
-     works only for files attached to the release marked "Latest" —
-     keep one combined Latest release (see RELEASE-CHECKLIST.md), or
-     change the hrefs to .../releases/download/<tag>/<file>.
-     Desktop/.qsp buttons point at the Releases list until their exact
-     asset file names are copied from the published release. -->
+     ONE merged app per platform (Desktop + Device Bridge).
+     releases/latest/download/<file> works only for files on the
+     release marked "Latest" — keep one combined Latest release. -->
 <section class="quayside-downloads">
   <h2>Download Quayside TOS</h2>
-  <p>Office PC: Desktop app (or browser). Weighbridge / gate PC:
-     Device Bridge (required for Ethernet scale / camera, no Python
-     needed) + Desktop app optional. Server: VM installer.</p>
-  <p>
-    <a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases">
-      Quayside TOS Desktop (Windows / macOS / Linux)</a>
-  </p>
-  <p>
-    <a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/QuaysideDeviceBridge-Setup-v1.0.0.exe">
-      Quayside Device Bridge Setup — weighbridge / camera / printer PC (.exe, no Python needed)</a>
-  </p>
-  <p>
-    <a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-windows-v1.0.0.zip">
-      Quayside Device Bridge Portable — unzip and run (.zip, no Python needed)</a>
-  </p>
-  <p>
-    <a class="btn" href="https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh">
-      VM Installer — install.sh (Ubuntu/Debian server)</a>
-  </p>
-  <p>
-    <a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/blob/main/drivers/README.md">
-      Device Drivers Guide (scale / camera / printer / RFID)</a>
-  </p>
-  <p>
-    <a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases">
-      Signed Update Packages (.qsp) — existing customers</a>
-  </p>
-  <p><small>Downloads are hosted on GitHub Releases. A valid Quayside
-     TOS licence is required to use the software.</small></p>
+  <p>One app for office, weighbridge and gate PCs — Device Bridge
+     (scale / camera / printer) is built in. No Python, no second
+     install. Installer asks where to install and what the PC is for.</p>
+  <p><a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-Setup-1.0.0.exe">
+    Quayside App — Windows (.exe)</a></p>
+  <p><a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-arm64.dmg">
+    Quayside App — macOS Apple Silicon (.dmg)</a></p>
+  <p><a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-x64.dmg">
+    Quayside App — macOS Intel (.dmg)</a></p>
+  <p><a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases">
+    Quayside App — Linux (AppImage / .deb) + all downloads</a></p>
+  <p><a class="btn" href="https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh">
+    VM Installer — install.sh (Ubuntu/Debian server)</a></p>
+  <p><a class="btn" href="https://github.com/Solve-it-IT/quaysidetos-vm-production-release/blob/main/drivers/README.md">
+    Device Drivers Guide (scale / camera / printer / RFID)</a></p>
+  <p><small>Downloads hosted on GitHub Releases. Valid Quayside TOS
+     licence required. Unsigned installer warnings: Windows
+     SmartScreen "More info → Run anyway", macOS right-click → Open.</small></p>
 </section>

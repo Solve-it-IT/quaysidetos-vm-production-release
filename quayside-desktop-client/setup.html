@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quayside TOS — Setup</title>
+<style>
+  :root{--bg:#e4eaf1;--card:#f7f9fc;--surface:#edf2f7;--navy:#1b365d;
+    --navy-hover:#254b80;--ink:#1e293b;--mut:#5b6b7c;--line:#cbd5e1;
+    --ok-bg:#e6f4ec;--ok-ink:#1b5e3a;--bad-bg:#fbeaea;--bad-ink:#9b2c2c}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:24px 18px;background:var(--bg);
+    color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,sans-serif}
+  .shell{width:100%;max-width:680px;margin:0 auto;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .hdr{background:linear-gradient(135deg,#162c4d,var(--navy));color:#fff;padding:20px 26px}
+  .hdr h1{margin:0;font-size:18px}.hdr p{margin:2px 0 0;color:#b8c8dc;font-size:12.5px}
+  .body{padding:22px 26px}
+  .sec{font-size:11.5px;font-weight:650;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--mut);margin:18px 0 8px}
+  .sec:first-child{margin-top:0}
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .rbtn{background:var(--surface);border:1px solid var(--line);border-radius:8px;
+    padding:11px 10px;cursor:pointer;text-align:left;color:var(--ink)}
+  .rbtn.on{background:#fff;border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+  .rbtn b{display:block;font-size:13px}.rbtn small{color:var(--mut);font-size:11.5px}
+  label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 4px}
+  input,select{width:100%;padding:9px 11px;border-radius:7px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font:13.5px inherit}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .helper{font-size:12px;color:var(--mut);margin-top:4px}
+  .chk{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:13px;cursor:pointer}
+  .chk input{width:15px;height:15px;accent-color:var(--navy)}
+  .acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  button.btn{flex:1;padding:11px 16px;border-radius:7px;border:1px solid var(--navy);
+    background:var(--navy);color:#fff;font:600 13.5px inherit;cursor:pointer}
+  button.sec{padding:10px 14px;border-radius:7px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font:600 13px inherit;cursor:pointer}
+  .msg{margin-top:14px;padding:10px 12px;border-radius:7px;font-size:13px;display:none;white-space:pre-wrap}
+  .msg.ok{display:block;background:var(--ok-bg);color:var(--ok-ink)}
+  .msg.bad{display:block;background:var(--bad-bg);color:var(--bad-ink)}
+  .dev{display:none}.dev.on{display:block}
+  @media(max-width:640px){.roles,.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hdr"><h1>Quayside TOS — Setup</h1>
+  <p>One app: workspace + Device Bridge (scale / camera / printer). No Python needed.</p></div>
+  <div class="body">
+    <div class="sec">1. This PC is used for</div>
+    <div class="roles" id="roles">
+      <button type="button" class="rbtn" data-role="office"><b>Office</b>
+        <small>Users, reports. Bridge off.</small></button>
+      <button type="button" class="rbtn on" data-role="weighbridge"><b>Weighbridge</b>
+        <small>Scale + camera + printer. Bridge on.</small></button>
+      <button type="button" class="rbtn" data-role="gate-camera"><b>Gate / Camera</b>
+        <small>IP camera, RFID, gate printer.</small></button>
+    </div>
+
+    <div class="sec">2. Quayside server</div>
+    <div class="grid">
+      <div><label>Connection</label>
+        <select id="mode"><option value="local">Local Server (LAN)</option>
+        <option value="vps">Cloud VPS</option><option value="cloud">Quayside Cloud</option></select></div>
+      <div><label>Server address</label><input id="host" placeholder="192.168.1.50 or tos.company.com"></div>
+    </div>
+    <div class="helper">Local VM: port 8080 added automatically if you type only the IP.</div>
+
+    <div class="dev on" id="devBox">
+      <div class="sec">3. Devices on this PC (Device Bridge, built in)</div>
+      <div class="grid">
+        <div><label>Scale connection</label>
+          <select id="transport">
+            <option value="listen">Ethernet — indicator sends to this PC (IND570 Print Client)</option>
+            <option value="connect">Ethernet — app connects to indicator (IND570 :1701, experimental)</option>
+            <option value="serial">Serial COM / USB (Web Serial picker in app)</option>
+            <option value="off">No scale on this PC</option>
+          </select></div>
+        <div><label>Scale protocol</label>
+          <select id="protocol"><option value="auto">Auto</option><option value="mt">MT Continuous (IND570)</option>
+          <option value="sics">SICS</option><option value="toledo">Toledo</option>
+          <option value="avery">Avery</option><option value="cas">CAS</option>
+          <option value="rice-lake">Rice Lake</option><option value="generic">Generic ASCII</option></select></div>
+        <div><label>Listen port (IND570 → this PC)</label><input id="listenPort" type="number" value="15131"></div>
+        <div><label>Indicator IP (connect mode)</label><input id="connectHost" placeholder="192.168.1.50"></div>
+        <div><label>Camera name</label><input id="camName" value="gate1"></div>
+        <div><label>Camera snapshot URL</label><input id="snapUrl" placeholder="http://192.168.1.64/ISAPI/Streaming/channels/101/picture"></div>
+        <div><label>Camera username</label><input id="camUser"></div>
+        <div><label>Camera password (blank = keep saved)</label><input id="camPw" type="password"></div>
+        <div><label>Printer IP (ESC/POS, optional)</label><input id="printHost" placeholder="192.168.1.80"></div>
+        <div><label>Printer port</label><input id="printPort" type="number" value="9100"></div>
+      </div>
+      <div class="helper">IND570: Communication → Connections → Print Client →
+        Continuous Output, checksum Off; Network → Print Client server IP =
+        <b>this PC's IP</b>, port 15131. Different subnet is OK if reachable.
+        In Quayside Settings, Device Bridge URL stays http://127.0.0.1:8787.</div>
+      <label class="chk"><input type="checkbox" id="simulate">
+        Simulate scale (test without a real scale — fake stable weights)</label>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="autoStart" checked>
+      Start Quayside automatically when I log in (bridge keeps running in tray)</label>
+    <label class="chk"><input type="checkbox" id="autoConnect" checked>
+      Connect to server automatically next time</label>
+
+    <div class="acts">
+      <button type="button" class="sec" id="testServer">Test server</button>
+      <button type="button" class="sec" id="testBridge">Test bridge / scale</button>
+      <button type="button" class="sec" id="testCam">Test camera</button>
+      <button type="button" class="sec" id="testPrint">Test printer</button>
+    </div>
+    <div class="acts"><button type="button" class="btn" id="save">Save &amp; Open Quayside</button></div>
+    <div id="msg" class="msg"></div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let role = 'weighbridge';
+function showMsg(t, ok) { const el = $('#msg'); el.textContent = t;
+  el.className = 'msg ' + (ok ? 'ok' : 'bad'); }
+function setRole(r) { role = r;
+  document.querySelectorAll('.rbtn').forEach(b => b.classList.toggle('on', b.dataset.role === r));
+  $('#devBox').classList.toggle('on', r !== 'office'); }
+document.querySelectorAll('.rbtn').forEach(b => b.onclick = () => setRole(b.dataset.role));
+
+function collect() {
+  return {
+    role, mode: $('#mode').value, host: $('#host').value.trim(),
+    autoConnect: $('#autoConnect').checked, autoStart: $('#autoStart').checked,
+    simulate: $('#simulate').checked,
+    bridge: {
+      role,
+      scale: { enabled: role !== 'office' && $('#transport').value !== 'off',
+        transport: $('#transport').value, protocol: $('#protocol').value,
+        listen_port: +$('#listenPort').value || 15131,
+        connect_host: $('#connectHost').value.trim(), connect_port: 1701 },
+      cameras: [{ name: $('#camName').value.trim() || 'gate1',
+        snapshot_url: $('#snapUrl').value.trim(), rtsp_url: '',
+        username: $('#camUser').value.trim(), password: $('#camPw').value }],
+      printer: { enabled: !!$('#printHost').value.trim(),
+        host: $('#printHost').value.trim(), port: +$('#printPort').value || 9100 }
+    }
+  };
+}
+$('#testServer').onclick = async () => {
+  const c = collect();
+  const r = await window.quaysideClient.testConnection(
+    { mode: c.mode, host: c.host, protocol: c.mode === 'local' ? 'http' : 'https' });
+  showMsg(r.ok ? `Server OK: ${r.name} (${r.url})` : `Server unreachable: ${r.error}`, r.ok);
+};
+$('#testBridge').onclick = async () => {
+  const r = await window.quaysideClient.bridgeTest(collect());
+  showMsg(r.message, r.ok);
+};
+$('#testCam').onclick = async () => {
+  const r = await window.quaysideClient.bridgeCameraTest(collect());
+  showMsg(r.message, r.ok);
+};
+$('#testPrint').onclick = async () => {
+  const r = await window.quaysideClient.bridgePrinterTest(collect());
+  showMsg(r.message, r.ok);
+};
+$('#save').onclick = async () => {
+  try {
+    const r = await window.quaysideClient.setupSave(collect());
+    showMsg(r.message || 'Saved. Opening Quayside…', true);
+  } catch (e) { showMsg(e.message || String(e), false); }
+};
+(async () => {
+  const s = await window.quaysideClient.setupGet();
+  if (!s) return;
+  setRole(s.role || 'weighbridge');
+  if (s.active) { $('#mode').value = s.active.mode || 'local';
+    $('#host').value = s.active.host || ''; }
+  const bc = s.bridge || {}, sc = bc.scale || {}, cam = (bc.cameras || [])[0] || {},
+        pr = bc.printer || {};
+  if (sc.transport) $('#transport').value = sc.transport;
+  if (sc.protocol) $('#protocol').value = sc.protocol;
+  if (sc.listen_port) $('#listenPort').value = sc.listen_port;
+  if (sc.connect_host) $('#connectHost').value = sc.connect_host;
+  if (cam.name) $('#camName').value = cam.name;
+  if (cam.snapshot_url) $('#snapUrl').value = cam.snapshot_url;
+  if (cam.username) $('#camUser').value = cam.username;
+  if (pr.host) $('#printHost').value = pr.host;
+  if (pr.port) $('#printPort').value = pr.port;
+  $('#simulate').checked = !!s.simulate;
+  $('#autoStart').checked = s.autoStart !== false;
+  $('#autoConnect').checked = s.autoConnect !== false;
+})();
+</script>
+</body>
+</html>

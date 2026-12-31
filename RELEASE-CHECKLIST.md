@@ -24,7 +24,7 @@ no committed customer zip in the repo root any more.)
 - The old duplicate `releases-public-README.md` is removed in this
   pack — delete it in the repo too if it is still there.
 - Commit message suggestion:
-  `Quayside public downloads + Device Bridge v1.0.0`
+  `Quayside merged desktop + device bridge installer`
 
 ## 2. Secrets check before committing (every time)
 
@@ -109,3 +109,25 @@ buttons after every release change.
   `/weight` kg + stable matches the indicator; camera snapshot test;
   printer test. Parser-only scale models: verify `raw` frame first.
 - Gate PC: camera snapshot, wedge RFID scan, gate-pass print.
+
+
+## 8. Merged Quayside App release (MAIN download, supersedes two installs)
+
+- Hidden workflow file: paste `.github/workflows/release-desktop-client.yml`
+  from `HIDDEN-FILES-GUI.md` (Add file → Create new file, or pencil-edit
+  the existing desktop workflow and replace all content).
+- **Actions → Build & Release Quayside App → Run workflow**, tag
+  `app-v1.0.0`, publish ticked. Matrix builds Windows NSIS Setup +
+  Portable, macOS DMG/zip (arm64+x64), Linux AppImage/deb, runs
+  bridge tests first, attaches `Quayside-*` + `SHA256SUMS-*.txt`.
+- Add those assets to the one combined **Latest** release (step 3)
+  so website `latest/download/Quayside-Setup-1.0.0.exe` etc. work.
+  Check exact Linux AppImage arch suffix in the release and fix
+  `downloads.json` if it differs (x86_64 vs x64).
+- Standalone Device Bridge release (step 4) is now OPTIONAL
+  headless only — do not present it as required for weighbridge PCs.
+- Customer smoke test: Windows install asks folder + role, wizard
+  Simulate → Test bridge shows fake stable weight, close window →
+  tray keeps bridge (`127.0.0.1:8787/weight` still answers), Quit
+  from tray stops it. Then real IND570/camera/printer.
+- Unsigned: SmartScreen / Gatekeeper warnings expected.

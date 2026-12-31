@@ -16,11 +16,10 @@ is not wanted.)
 
 | PC type | Download | Then |
 |---|---|---|
-| **Office PC** (users, reports) | **Quayside TOS Desktop** installer from [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) — or just use the web address in Chrome/Edge | Install, open, enter your Quayside server address (Cloud or VM) |
-| **Weighbridge PC** (scale ± camera ± printer) | **Quayside Device Bridge** Setup/zip from Releases (**no Python needed**); Desktop installer optional | Run *QuaysideDeviceBridge-Setup* (or unzip the Windows zip and double-click `QuaysideDeviceBridge.exe`), configure at http://127.0.0.1:8787/ |
-| **Gate / camera PC** (IP camera, RFID/barcode, gate printer) | **Device Bridge** Setup/zip (**no Python needed**); Desktop optional | Same as weighbridge; set camera/printer in the bridge GUI. Keyboard-wedge RFID/barcode needs no driver |
-| **Server VM** (Ubuntu/Debian, IT admin) | `install.sh` (this repo) | See VM install below; you need your licence + read-only image pull token from Solve IT |
-| **Existing VM update** | Signed `.qsp` package in Releases | Settings → License & Updates in Quayside (1-click); signature + SHA-256 verified before applying |
+| **Office / Weighbridge / Gate PC** (Windows/macOS/Linux) | **Quayside TOS App** — ONE merged installer from [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) (Desktop + Device Bridge built in, **no Python, no second install**) | Installer asks **where to install** (folder / Applications / portable) and PC role; first-run wizard sets server + scale/camera/printer with Test buttons |
+| **Headless / no-screen PC** (optional) | Standalone Device Bridge Setup/zip | Only if no app window is wanted; normal PCs use the merged app |
+| **Server VM** (Ubuntu/Debian, IT admin) | `install.sh` (this repo) | See VM install below; licence + read-only image pull token from Solve IT |
+| **Existing VM update** | Signed `.qsp` package in Releases | Settings → License & Updates in Quayside (1-click) |
 
 Full list with direct links: **[DOWNLOADS.md](DOWNLOADS.md)** ·
 machine-readable: **[downloads.json](downloads.json)** (website
@@ -43,31 +42,27 @@ AI: installer asks (default No).
 Requirements: Ubuntu 22.04+/Debian 12+, 2 CPU, 4 GB RAM minimum
 (8 GB recommended with local AI), 20 GB disk.
 
-## Device Bridge (weighbridge / gate PC)
+## Quayside App — Desktop + Device Bridge merged (one install)
 
-Guide in **[device-bridge/](device-bridge/README.md)**; customer
-download in Releases is **`QuaysideDeviceBridge-Setup-v1.0.0.exe`**
-(installer) or **`quayside-device-bridge-windows-v1.0.0.zip`**
-(portable `.exe`) — **the customer PC does NOT install Python**;
-the `.exe` bundles it. The `.py` files in this repo are developer
-source only. IND570 Ethernet scale (Print Client → PC:15131), other
-scale protocols, IP-camera snapshot/stream, ESC/POS network
-printer, RFID/barcode. Config GUI on localhost; keep the bridge
-window open while weighing.
+Windows `Quayside-Setup-*.exe` (assisted NSIS: install folder,
+per-user/all-users, role page Office/Weighbridge/Gate-Camera,
+firewall rules for scale listen 15131 + bridge API 8787),
+macOS `.dmg` arm64+x64 (drag to Applications), Linux `.AppImage`
+(portable, run from chosen folder) + `.deb`. Built by GitHub
+Actions matrix from `quayside-desktop-client/`; bridge core is
+Node (`bridge.js`, ported from the Python bridge, same
+`127.0.0.1:8787` /health /weight /devices contract) running in
+the app main process — **customer PC installs no Python**.
 
-**Desktop vs Device Bridge — two separate installs.** *Quayside TOS
-Desktop* (Electron) is the user interface app. *Device Bridge* is a
-small background program that talks to local devices (Ethernet
-scale, camera, printer) for the browser/Desktop. A weighbridge PC
-can install both; the bridge is **required** for an Ethernet scale /
-camera, while Desktop is optional if Quayside is used in Chrome/Edge.
+First-run wizard: PC role → server → IND570/other scale, camera,
+printer → Test buttons + simulate mode. Closing the window
+minimises to tray, bridge keeps running; tray menu Open /
+status / Settings / Quit. Auto-start on login optional.
+Serial COM scales use the built-in Web Serial picker.
 
-## Desktop client
-
-Windows/macOS/Linux installers in **Releases** (tags `client-v*`),
-built by GitHub Actions from `quayside-desktop-client/`. The desktop
-app unlocks serial scales/printers/RFID, camera and LAN-VM access
-that a plain browser tab cannot.
+Standalone Device Bridge (`device-bridge/`, Python source +
+PyInstaller exe workflow) remains only as an optional headless
+download for server/no-screen PCs. Guide: [device-bridge/](device-bridge/README.md).
 
 ## Updates
 

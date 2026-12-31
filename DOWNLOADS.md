@@ -1,5 +1,10 @@
 # Quayside TOS — Downloads
 
+**One merged app per platform** — workspace + built-in Device Bridge
+(Ethernet scale / IP camera / printer). No Python, no second install.
+During install / first run you choose where it installs and what the
+PC is for (Office / Weighbridge / Gate-Camera).
+
 Direct links use GitHub's *latest release* pattern:
 
 ```
@@ -7,36 +12,27 @@ https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest
 ```
 
 **Important:** `latest/download/` only finds files attached to the
-**single release marked Latest**. The maintainer must keep one
-combined Latest release containing every file below (see
-[RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md)), or update these links
-+ `downloads.json` to tag-specific URLs
-(`.../releases/download/<tag>/<file>`). Each entry in
-`downloads.json` also carries a `tagged_url` alternative.
+**single release marked Latest**. Keep one combined Latest release
+containing every file below (see RELEASE-CHECKLIST.md), or use the
+tag URLs in `downloads.json`.
 
-| Download | For | File | Link |
-|---|---|---|---|
-| Quayside TOS Desktop (Windows) | Office / weighbridge / gate PC | installer `.exe` from the `client-v*` build (exact name in the release) | [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) |
-| Quayside Device Bridge Setup v1.0.0 (recommended) | Weighbridge / gate-camera PC | `QuaysideDeviceBridge-Setup-v1.0.0.exe` — installer, **no Python needed** | [Download](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/QuaysideDeviceBridge-Setup-v1.0.0.exe) |
-| Quayside Device Bridge v1.0.0 (portable) | Weighbridge / gate-camera PC | `quayside-device-bridge-windows-v1.0.0.zip` — unzip, run `QuaysideDeviceBridge.exe`, **no Python needed** | [Download](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-windows-v1.0.0.zip) |
-| VM installer | Server VM (Ubuntu/Debian) | `install.sh` | [Download](https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh) |
-| Signed update package | Existing customer VM | `.qsp` (signed name from licence admin) | [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) |
-| Driver guides | Any device PC | `drivers/` in this repo | [drivers/README.md](drivers/README.md) |
+| Download | For | File |
+|---|---|---|
+| **Quayside App — Windows** | Office / weighbridge / gate PC | [Quayside-Setup-1.0.0.exe](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-Setup-1.0.0.exe) — installer asks install folder, per-user/all-users, PC role |
+| **Quayside App — macOS Apple Silicon** | Mac | [Quayside-1.0.0-arm64.dmg](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-arm64.dmg) — drag to Applications |
+| **Quayside App — macOS Intel** | Mac | [Quayside-1.0.0-x64.dmg](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-x64.dmg) |
+| **Quayside App — Linux** | Linux PC | AppImage (portable, run from chosen folder) / .deb in [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) |
+| Device Bridge standalone (optional) | Headless / no-screen server PC only | `QuaysideDeviceBridge-Setup-v1.0.0.exe` — normal PCs do NOT need this, bridge is inside the app |
+| VM installer | Server VM (Ubuntu/Debian) | [install.sh](https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh) |
+| Signed update package | Existing customer VM | `.qsp` in Releases |
+| Driver guides | Any device PC | [drivers/README.md](drivers/README.md) |
 
-Notes:
-- Desktop + `.qsp` file names are set by their build/signing step, so
-  this page links to the Releases list for those instead of guessing
-  a name that would 404. Once a release is published, copy the exact
-  asset names into `downloads.json` (and here) to enable direct
-  `latest/download/<file>` buttons on the website.
-- Device Bridge is built by GitHub Actions on Windows
-  (PyInstaller `.exe` + Inno Setup installer); the customer PC does
-  **not** install Python. SHA-256 sums are in `SHA256SUMS.txt` on
-  the release; verify after download if your policy requires it.
-- **Desktop vs Device Bridge:** Desktop (Electron) = user interface;
-  Device Bridge = background device program (Ethernet scale, camera,
-  printer). Weighbridge PC: bridge required, Desktop optional if
-  using Chrome/Edge; both can be installed together.
-- Website buttons: copy `website-embed.html` into the downloads page.
-  It links only to GitHub Releases / this repo — no files are hosted
-  on the website itself.
+First run setup wizard: PC role → server address → scale/camera/
+printer → Test buttons (simulate mode tests without a real scale).
+Closing the app window keeps the bridge running in the tray;
+Quit from the tray menu stops it. Auto-start on login is optional
+in the wizard.
+
+Unsigned installers: Windows SmartScreen *More info → Run anyway*;
+macOS Gatekeeper right-click → Open. Verify SHA256SUMS on the release.
+Website buttons: copy `website-embed.html`.

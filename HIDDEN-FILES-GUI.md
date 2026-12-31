@@ -1,46 +1,54 @@
-# Hidden file — create in GitHub GUI (one file)
+# Hidden files — create in GitHub GUI
 
-The customer PC must **not** install Python. GitHub Actions builds
-`QuaysideDeviceBridge.exe` on a Windows runner instead. That needs one
-hidden workflow file, which drag-and-drop upload skips:
+Kyaw uploads visible files by drag-and-drop; hidden `.github/`
+files do not upload that way. Only ONE hidden file changes in
+this merged-app pack:
 
-## Create / replace `.github/workflows/release-device-bridge.yml`
+## `.github/workflows/release-desktop-client.yml` (replace existing)
 
-1. Public repo `Solve-it-IT/quaysidetos-vm-production-release` →
-   **Add file → Create new file** (or open the existing file → pencil ✎
-   to edit/replace its whole content).
-2. File name / path: `.github/workflows/release-device-bridge.yml`
-3. Paste the full content below, commit:
-   `Device Bridge Windows exe workflow (no Python on customer PC)`
+GitHub repo `Solve-it-IT/quaysidetos-vm-production-release` →
+open `.github/workflows/release-desktop-client.yml` → pencil
+(Edit) → select all → paste the content below → Commit
+`Quayside merged desktop + device bridge installer`.
+(If the file does not exist: Add file → Create new file → type
+the full path → paste → Commit.)
+
+This workflow builds the ONE merged Quayside App installer for
+Windows/macOS/Linux (Desktop + Device Bridge, no Python).
+
+The standalone Device Bridge workflow
+`.github/workflows/release-device-bridge.yml` from the earlier
+pack is now OPTIONAL (headless only) — keep it if already
+created, or skip it. `.gitignore` already exists, do not touch.
+
+Then: **Actions → Build & Release Quayside App (Desktop +
+Device Bridge) → Run workflow**, tag `app-v1.0.0`, publish
+ticked, wait green. Add the `Quayside-*` assets to the one
+combined Latest release (RELEASE-CHECKLIST.md step 3/8).
 
 ```yaml
-name: Release Device Bridge
+name: Build & Release Quayside App (Desktop + Device Bridge)
 
-# Builds QuaysideDeviceBridge.exe on a Windows runner so the customer
-# weighbridge / gate PC does NOT need Python installed. PyInstaller
-# bundles Python + pyserial into one .exe.
-#
-# Outputs (attached to the GitHub Release + uploaded as artifacts):
-#   quayside-device-bridge-windows-v<version>.zip   (exe + config + README)
-#   QuaysideDeviceBridge-Setup-v<version>.exe       (Inno Setup, if the
-#                                                    runner has ISCC)
-#   SHA256SUMS.txt
-#
-# Run it from the GitHub web UI: Actions -> Release Device Bridge ->
-# Run workflow. Or push a tag like device-bridge-v1.0.0.
+# ONE merged installer per platform: workspace UI + built-in Device
+# Bridge (scale/camera/printer, Node port in quayside-desktop-client/
+# bridge.js). No Python on the customer PC, no second install.
+# Windows NSIS asks install folder + per-user/all-users + role page.
+# macOS DMG = drag to Applications (or anywhere). Linux AppImage is
+# portable (run from chosen folder); .deb installs via package manager.
 
 on:
   push:
     tags:
-      - 'device-bridge-v*'
+      - 'client-v*'
+      - 'app-v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (e.g. device-bridge-v1.0.0)'
+        description: 'Release tag (e.g. app-v1.0.0)'
         required: true
-        default: 'device-bridge-v1.0.0'
+        default: 'app-v1.0.0'
       publish_release:
-        description: 'Attach files to a GitHub Release with that tag'
+        description: 'Attach installers to a GitHub Release'
         type: boolean
         required: true
         default: true
@@ -49,148 +57,79 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            cmd: npm run build:win
+          - os: macos-latest
+            cmd: npm run build:mac
+          - os: ubuntu-latest
+            cmd: npm run build:linux
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Work out version
-        id: ver
-        shell: pwsh
-        run: |
-          $tag = "${{ inputs.tag || github.ref_name }}"
-          $version = $tag -replace '^device-bridge-v', ''
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { $version = '1.0.0' }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-          "version=$version" >> $env:GITHUB_OUTPUT
-          Write-Host "Tag $tag  Version $version"
-
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-
-      - name: Install build tools (CI only - customer PC needs none)
+          node-version: 22
+      - name: Install dependencies
+        working-directory: quayside-desktop-client
+        run: npm install
+      - name: Bridge tests (parser + endpoints, simulate)
+        working-directory: quayside-desktop-client
+        run: npm test
+      - name: Build installer (merged app + Device Bridge)
+        working-directory: quayside-desktop-client
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: ${{ matrix.cmd }}
+      - name: SHA256SUMS
+        shell: bash
+        working-directory: quayside-desktop-client/dist
         run: |
-          python -m pip install --upgrade pip
-          pip install pyinstaller pyserial
-
-      - name: Run Device Bridge tests
-        working-directory: device-bridge
-        run: |
-          python test_bridge.py
-          python test_device_bridge.py
-
-      - name: Build QuaysideDeviceBridge.exe (PyInstaller onefile)
-        run: >
-          pyinstaller --onefile --console --clean --noconfirm
-          --name QuaysideDeviceBridge
-          --hidden-import serial
-          --hidden-import serial.tools.list_ports
-          device-bridge/scale_bridge.py
-
-      - name: Smoke test the exe (simulate mode, no scale, no Python)
-        shell: pwsh
-        run: |
-          $cfg = Join-Path $env:TEMP 'quayside-bridge-smoke-config.json'
-          $proc = Start-Process -FilePath 'dist\QuaysideDeviceBridge.exe' `
-            -ArgumentList '--simulate', '--config', $cfg -PassThru
-          try {
-            $ok = $false
-            foreach ($i in 1..30) {
-              Start-Sleep -Milliseconds 500
-              try {
-                $health = Invoke-RestMethod 'http://127.0.0.1:8787/health' -TimeoutSec 2
-                $weight = Invoke-RestMethod 'http://127.0.0.1:8787/weight' -TimeoutSec 2
-                if ($health.ok -and $null -ne $weight.kg) { $ok = $true; break }
-              } catch { }
-            }
-            Write-Host "health: $($health | ConvertTo-Json -Compress)"
-            Write-Host "weight: $($weight | ConvertTo-Json -Compress)"
-            if (-not $ok) { throw 'Exe smoke test failed: /health or /weight not OK' }
-          } finally {
-            if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
-          }
-
-      - name: Package customer zip (exe + config example + README)
-        shell: pwsh
-        run: |
-          $version = '${{ steps.ver.outputs.version }}'
-          New-Item -ItemType Directory -Force package | Out-Null
-          Copy-Item dist\QuaysideDeviceBridge.exe package\
-          Copy-Item device-bridge\config.example.json package\
-          Copy-Item device-bridge\README.md package\README.md
-          Compress-Archive -Path package\* `
-            -DestinationPath "quayside-device-bridge-windows-v$version.zip" -Force
-
-      - name: Build Setup installer (Inno Setup, fail-soft)
-        shell: pwsh
-        run: |
-          $version = '${{ steps.ver.outputs.version }}'
-          $iscc = @(
-            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-            'C:\Program Files\Inno Setup 6\ISCC.exe'
-          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $iscc) {
-            Write-Warning 'Inno Setup (ISCC.exe) not found on this runner - skipping Setup .exe. The customer zip above is the primary download. See device-bridge/installer.iss + RELEASE-CHECKLIST.md to build it manually.'
-            exit 0
-          }
-          & $iscc "/DMyAppVersion=$version" `
-                  "/DSourceExe=$PWD\dist\QuaysideDeviceBridge.exe" `
-                  "/DOutputDir=$PWD" `
-                  device-bridge\installer.iss
-          if ($LASTEXITCODE -ne 0) {
-            Write-Warning 'Inno Setup compile failed - continuing with zip only.'
-            exit 0
-          }
-
-      - name: Checksums
-        shell: pwsh
-        run: |
-          Get-ChildItem quayside-device-bridge-windows-*.zip, QuaysideDeviceBridge-Setup-*.exe -ErrorAction SilentlyContinue |
-            ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } |
-            Set-Content SHA256SUMS.txt
-          Get-Content SHA256SUMS.txt
-
-      - name: Upload build artifacts
+          ls -la
+          if command -v sha256sum >/dev/null; then sha256sum Quayside-* > SHA256SUMS-${{ matrix.os }}.txt || true;
+          else shasum -a 256 Quayside-* > SHA256SUMS-${{ matrix.os }}.txt || true; fi
+          cat SHA256SUMS-${{ matrix.os }}.txt || true
+      - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: quayside-device-bridge-windows-v${{ steps.ver.outputs.version }}
-          if-no-files-found: error
+          name: quayside-app-${{ matrix.os }}
           path: |
-            quayside-device-bridge-windows-*.zip
-            QuaysideDeviceBridge-Setup-*.exe
-            SHA256SUMS.txt
-
-      - name: Attach to GitHub Release
+            quayside-desktop-client/dist/Quayside-*
+            quayside-desktop-client/dist/SHA256SUMS-*.txt
+          if-no-files-found: error
+      - name: Attach installers to GitHub Release
         if: ${{ github.event_name == 'push' || inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.ver.outputs.tag }}
-          name: Quayside Device Bridge ${{ steps.ver.outputs.tag }}
-          # Not marked Latest automatically: the maintainer keeps ONE
-          # combined Latest release with every download asset, so
-          # releases/latest/download/<file> links keep working.
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: Quayside TOS App ${{ inputs.tag || github.ref_name }} (Desktop + Device Bridge)
           make_latest: false
           generate_release_notes: true
+          body: |
+            One merged Quayside app per platform — workspace + built-in
+            Device Bridge (Ethernet scale / IP camera / printer).
+            No Python, no second install.
+
+            - Windows: Quayside-Setup-*.exe — installer asks install
+              folder, per-user/all-users, and PC role
+              (Office / Weighbridge / Gate-Camera).
+            - macOS: Quayside-*.dmg (Apple Silicon + Intel) — drag to
+              Applications. Unsigned: right-click → Open first time.
+            - Linux: Quayside-*.AppImage (portable, run from any
+              folder) or .deb.
+            - First run: setup wizard chooses role, server, scale/
+              camera/printer, with Test buttons + simulate mode.
+            - Closing the window keeps the bridge in the tray.
+
+            Unsigned installers: Windows SmartScreen "More info →
+            Run anyway"; macOS Gatekeeper right-click → Open.
+            Verify SHA256SUMS-*.txt. Real IND570/camera/printer
+            hardware test still required on site.
           files: |
-            quayside-device-bridge-windows-*.zip
-            QuaysideDeviceBridge-Setup-*.exe
-            SHA256SUMS.txt
+            quayside-desktop-client/dist/Quayside-*
+            quayside-desktop-client/dist/SHA256SUMS-*.txt
 ```
-
-## Then build the .exe (GUI only)
-
-1. **Actions** tab → **Release Device Bridge** → **Run workflow**.
-2. Tag: `device-bridge-v1.0.0`, tick *publish_release*, **Run workflow**.
-3. Wait for the green tick. It builds the `.exe`, smoke-tests it with
-   `--simulate`, and attaches to the `device-bridge-v1.0.0` release:
-   - `quayside-device-bridge-windows-v1.0.0.zip` (portable, primary)
-   - `QuaysideDeviceBridge-Setup-v1.0.0.exe` (installer, if Inno Setup
-     ISCC was on the runner — check the run log if missing)
-   - `SHA256SUMS.txt`
-4. Add those files to the one combined **Latest** release
-   (see `RELEASE-CHECKLIST.md` step 3) so website
-   `releases/latest/download/...` buttons work.
-5. Delete the old committed `quayside-device-bridge-v1.0.0.zip` from
-   the repo root if present — customers must not download the old
-   Python zip any more.

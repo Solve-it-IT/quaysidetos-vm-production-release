@@ -2,17 +2,82 @@
   "product": "Quayside General Cargo TOS",
   "repo": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release",
   "generated": "2026-12-31",
-  "note": "releases/latest/download/<file> only serves assets on the release marked Latest. Keep one combined Latest release with every asset, or use tagged_url. Desktop/.qsp exact asset names are set by their build/signing step - copy them from the published release into file/url (status: name-from-release) instead of guessing a 404 link.",
+  "note": "MAIN DOWNLOAD = merged Quayside App per platform (Desktop + Device Bridge in one installer). Standalone Device Bridge remains optional headless. releases/latest/download/<file> only serves assets on the release marked Latest. Keep one combined Latest release with every asset, or use tagged_url. Desktop/.qsp exact asset names are set by their build/signing step - copy them from the published release into file/url (status: name-from-release) instead of guessing a 404 link.",
   "downloads": [
     {
+      "id": "quayside-app-windows",
+      "name": "Quayside TOS App for Windows (Desktop + Device Bridge merged, no Python)",
+      "version": "1.0.0",
+      "file": "Quayside-Setup-1.0.0.exe",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-Setup-1.0.0.exe",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/app-v1.0.0/Quayside-Setup-1.0.0.exe",
+      "sha256": null,
+      "status": "built by GitHub Actions (Build & Release Quayside App workflow); installer asks install folder + per-user/all-users + PC role; SHA-256 in SHA256SUMS-windows-latest.txt on the release",
+      "for_pc": [
+        "office",
+        "weighbridge",
+        "gate-camera"
+      ],
+      "requires_python": false,
+      "contains": "Electron workspace + built-in Node Device Bridge (scale/camera/printer), tray, first-run setup wizard"
+    },
+    {
+      "id": "quayside-app-macos-arm64",
+      "name": "Quayside TOS App for macOS Apple Silicon (merged)",
+      "version": "1.0.0",
+      "file": "Quayside-1.0.0-arm64.dmg",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-arm64.dmg",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/app-v1.0.0/Quayside-1.0.0-arm64.dmg",
+      "sha256": null,
+      "status": "built by GitHub Actions; drag to Applications; unsigned Gatekeeper right-click Open",
+      "for_pc": [
+        "office",
+        "weighbridge",
+        "gate-camera"
+      ],
+      "requires_python": false
+    },
+    {
+      "id": "quayside-app-macos-x64",
+      "name": "Quayside TOS App for macOS Intel (merged)",
+      "version": "1.0.0",
+      "file": "Quayside-1.0.0-x64.dmg",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-x64.dmg",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/app-v1.0.0/Quayside-1.0.0-x64.dmg",
+      "sha256": null,
+      "status": "built by GitHub Actions; drag to Applications; unsigned Gatekeeper right-click Open",
+      "for_pc": [
+        "office",
+        "weighbridge",
+        "gate-camera"
+      ],
+      "requires_python": false
+    },
+    {
+      "id": "quayside-app-linux-appimage",
+      "name": "Quayside TOS App for Linux AppImage (merged, portable)",
+      "version": "1.0.0",
+      "file": "Quayside-1.0.0-x86_64.AppImage",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/Quayside-1.0.0-x86_64.AppImage",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/app-v1.0.0/Quayside-1.0.0-x86_64.AppImage",
+      "sha256": null,
+      "status": "built by GitHub Actions; exact arch suffix from release (x86_64/arm64) - copy exact name after publishing if different",
+      "for_pc": [
+        "office",
+        "weighbridge",
+        "gate-camera"
+      ],
+      "requires_python": false
+    },
+    {
       "id": "device-bridge",
-      "name": "Quayside Device Bridge for Windows (weighbridge / gate-camera PC, no Python needed)",
+      "name": "Quayside Device Bridge STANDALONE (optional headless, no screen/server PC) for Windows (weighbridge / gate-camera PC, no Python needed)",
       "version": "1.0.0",
       "file": "quayside-device-bridge-windows-v1.0.0.zip",
       "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-windows-v1.0.0.zip",
       "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/quayside-device-bridge-windows-v1.0.0.zip",
       "sha256": null,
-      "status": "built by GitHub Actions (Release Device Bridge workflow); SHA-256 in SHA256SUMS.txt on the release - copy it here after publishing",
+      "status": "built by GitHub Actions (Release Device Bridge workflow); SHA-256 in SHA256SUMS.txt on the release - copy it here after publishing | Optional: normal PCs use the merged Quayside App above instead.",
       "for_pc": [
         "weighbridge",
         "gate-camera"
@@ -22,31 +87,15 @@
     },
     {
       "id": "device-bridge-setup",
-      "name": "Quayside Device Bridge Setup for Windows (installer, no Python needed)",
+      "name": "Quayside Device Bridge STANDALONE (optional headless, no screen/server PC) Setup for Windows (installer, no Python needed)",
       "version": "1.0.0",
       "file": "QuaysideDeviceBridge-Setup-v1.0.0.exe",
       "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/QuaysideDeviceBridge-Setup-v1.0.0.exe",
       "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/QuaysideDeviceBridge-Setup-v1.0.0.exe",
       "sha256": null,
-      "status": "built by GitHub Actions Inno Setup step when ISCC is on the runner (fail-soft); if absent from the release, use the windows zip instead",
+      "status": "built by GitHub Actions Inno Setup step when ISCC is on the runner (fail-soft); if absent from the release, use the windows zip instead | Optional: normal PCs use the merged Quayside App above instead.",
       "requires_python": false,
       "for_pc": [
-        "weighbridge",
-        "gate-camera"
-      ]
-    },
-    {
-      "id": "desktop",
-      "name": "Quayside TOS Desktop (Windows/macOS/Linux)",
-      "version": "1.0.0",
-      "file": null,
-      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases",
-      "url_pattern": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/<exact-installer-asset-name>",
-      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/client-v1.0.0/<exact-installer-asset-name>",
-      "sha256": null,
-      "status": "name-from-release: built by client-v* workflow, copy exact asset name after publishing",
-      "for_pc": [
-        "office",
         "weighbridge",
         "gate-camera"
       ]
