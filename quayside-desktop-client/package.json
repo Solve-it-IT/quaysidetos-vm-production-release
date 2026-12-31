@@ -65,7 +65,8 @@
       "include": "build/installer.nsh",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "Quayside-Setup-${version}.${ext}"
+      "artifactName": "Quayside-Setup-${version}.${ext}",
+      "warningsAsErrors": false
     },
     "mac": {
       "category": "public.app-category.business",

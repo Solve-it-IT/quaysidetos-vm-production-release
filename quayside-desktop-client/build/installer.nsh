@@ -26,13 +26,13 @@ Function QuaysideRolePageCreate
   ${If} $0 == error
     Abort
   ${EndIf}
-  ${NSD_CreateLabel} 0 0 100% 28u "This PC will be used for (Device Bridge is built into the app — no separate install, no Python):"
+  ${NSD_CreateLabel} 0 0 100% 28u "This PC will be used for (Device Bridge is built into the app - no separate install, no Python):"
   Pop $1
-  ${NSD_CreateRadioButton} 0 34u 100% 14u "Weighbridge — scale + camera + printer (Device Bridge on)"
+  ${NSD_CreateRadioButton} 0 34u 100% 14u "Weighbridge - scale + camera + printer (Device Bridge on)"
   Pop $RoleWeighRadio
-  ${NSD_CreateRadioButton} 0 52u 100% 14u "Gate / Camera — IP camera, RFID, gate printer (Device Bridge on)"
+  ${NSD_CreateRadioButton} 0 52u 100% 14u "Gate / Camera - IP camera, RFID, gate printer (Device Bridge on)"
   Pop $RoleGateRadio
-  ${NSD_CreateRadioButton} 0 70u 100% 14u "Office — users and reports only (Device Bridge off)"
+  ${NSD_CreateRadioButton} 0 70u 100% 14u "Office - users and reports only (Device Bridge off)"
   Pop $RoleOfficeRadio
   ${NSD_Check} $RoleWeighRadio
   StrCpy $QuaysideRole "weighbridge"
@@ -62,7 +62,7 @@ FunctionEnd
 
   ; Firewall: allow Device Bridge scale listen (15131) + localhost
   ; API (8787) on Private networks. Needs admin; fail-soft so a
-  ; per-user install without elevation still completes — Windows
+  ; per-user install without elevation still completes - Windows
   ; will prompt on first bridge listen instead.
   ${If} $QuaysideRole != "office"
     nsExec::ExecToLog 'netsh advfirewall firewall add rule name="Quayside Device Bridge Scale" dir=in action=allow protocol=TCP localport=15131 profile=private program="$INSTDIR\${PRODUCT_FILENAME}.exe"'
