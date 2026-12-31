@@ -3,7 +3,7 @@
   "productName": "Quayside TOS",
   "version": "1.0.0",
   "description": "Cross-platform desktop client for Quayside TOS (Local VM, Cloud VPS HTTP/HTTPS, Cloudflare)",
-  "homepage": "https://github.com/Nyiboyz/quayside-tos-releases",
+  "homepage": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release",
   "author": {
     "name": "Quayside TOS",
     "email": "support@quayside-tos.local"

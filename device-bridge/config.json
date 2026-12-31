@@ -1,0 +1,37 @@
+{
+  "mode": "listen",
+  "listen_port": 15131,
+  "connect_host": "192.168.1.50",
+  "connect_port": 1701,
+  "connect_command": "",
+  "http_port": 8787,
+  "unit": "kg",
+  "allowed_origins": ["https://quayside-tos-web.vercel.app"],
+  "scale": {
+    "enabled": true,
+    "transport": "listen",
+    "protocol": "auto",
+    "listen_port": 15131,
+    "connect_host": "192.168.1.50",
+    "connect_port": 1701,
+    "connect_command": "",
+    "serial_port": "COM3",
+    "baudrate": 9600,
+    "bytesize": 8,
+    "parity": "N",
+    "stopbits": 1,
+    "unit": "kg"
+  },
+  "cameras": [
+    {
+      "name": "gate1",
+      "snapshot_url": "",
+      "rtsp_url": "",
+      "username": "",
+      "password": ""
+    }
+  ],
+  "printer": {"enabled": false, "host": "192.168.1.80", "port": 9100},
+  "rfid": {"mode": "keyboard-wedge", "serial_port": "COM4", "baudrate": 9600},
+  "ffmpeg_path": ""
+}

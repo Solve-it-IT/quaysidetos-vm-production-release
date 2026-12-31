@@ -34,3 +34,12 @@ npm start
   ```
 
 Compiled installers will be placed in the `dist/` folder.
+
+## Public-source note (decision for Solve IT)
+
+This Electron client source is currently **visible in the public
+release repo**, so anyone can read/copy it. The Quayside TOS product
+source itself is not here. If the desktop source should also be
+private, move this folder + its workflow to a private repo and publish
+only the built installers to this repo's Releases — customer download
+links do not change.

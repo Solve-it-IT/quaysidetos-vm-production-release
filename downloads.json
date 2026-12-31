@@ -1,0 +1,80 @@
+{
+  "product": "Quayside General Cargo TOS",
+  "repo": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release",
+  "generated": "2026-12-31",
+  "note": "releases/latest/download/<file> only serves assets on the release marked Latest. Keep one combined Latest release with every asset, or use tagged_url. Desktop/.qsp exact asset names are set by their build/signing step - copy them from the published release into file/url (status: name-from-release) instead of guessing a 404 link.",
+  "downloads": [
+    {
+      "id": "device-bridge",
+      "name": "Quayside Device Bridge (weighbridge / gate-camera PC)",
+      "version": "1.0.0",
+      "file": "quayside-device-bridge-v1.0.0.zip",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-v1.0.0.zip",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/quayside-device-bridge-v1.0.0.zip",
+      "sha256": "389180003f2531eb6d8a89dc9ed93a46c7635fb6e4bb80d8158609b15a4e009d",
+      "status": "included-in-this-pack; attach to Latest release",
+      "for_pc": [
+        "weighbridge",
+        "gate-camera"
+      ]
+    },
+    {
+      "id": "desktop",
+      "name": "Quayside TOS Desktop (Windows/macOS/Linux)",
+      "version": "1.0.0",
+      "file": null,
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases",
+      "url_pattern": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/<exact-installer-asset-name>",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/client-v1.0.0/<exact-installer-asset-name>",
+      "sha256": null,
+      "status": "name-from-release: built by client-v* workflow, copy exact asset name after publishing",
+      "for_pc": [
+        "office",
+        "weighbridge",
+        "gate-camera"
+      ]
+    },
+    {
+      "id": "vm-installer",
+      "name": "Quayside TOS VM Installer (Ubuntu/Debian)",
+      "version": "main",
+      "file": "install.sh",
+      "url": "https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh",
+      "tagged_url": null,
+      "sha256": null,
+      "status": "in repo root; GH_TOKEN blank, typed at install time",
+      "for_pc": [
+        "server-vm"
+      ]
+    },
+    {
+      "id": "drivers",
+      "name": "Device Drivers Guide (official vendor links)",
+      "version": "2026-12-31",
+      "file": "drivers/README.md",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/blob/main/drivers/README.md",
+      "tagged_url": null,
+      "sha256": null,
+      "status": "in repo; no vendor drivers redistributed",
+      "for_pc": [
+        "weighbridge",
+        "gate-camera",
+        "office"
+      ]
+    },
+    {
+      "id": "update-qsp",
+      "name": "Signed Update Package (.qsp, existing VM customers)",
+      "version": null,
+      "file": null,
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases",
+      "url_pattern": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/<signed-qsp-asset-name>",
+      "tagged_url": null,
+      "sha256": null,
+      "status": "name-from-release: signed name from licence admin, never publish unsigned",
+      "for_pc": [
+        "server-vm"
+      ]
+    }
+  ]
+}

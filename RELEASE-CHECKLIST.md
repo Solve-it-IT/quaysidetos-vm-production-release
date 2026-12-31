@@ -1,0 +1,97 @@
+# Release Checklist — public repo (GUI steps)
+
+For the maintainer. Everything here is GitHub web UI; no terminal
+needed except where noted.
+
+## 1. Upload this pack to the public repo root
+
+Repo: `Solve-it-IT/quaysidetos-vm-production-release` (public).
+Unzip the pack, then **Add file → Upload files** and drag the
+*contents* (not the zip, not a wrapping folder) so the repo root is:
+
+```
+.github/workflows/  device-bridge/  drivers/  quayside-desktop-client/
+.gitignore  LICENSE  README.md  DOWNLOADS.md  downloads.json
+install.sh  website-embed.html  RELEASE-CHECKLIST.md
+quayside-device-bridge-v1.0.0.zip
+```
+
+- If `.github` does not upload by drag-and-drop, use
+  **Add file → Create new file**, type the full path
+  `.github/workflows/release-device-bridge.yml`, paste the content.
+  Repeat for `release-desktop-client.yml` if missing.
+- The old duplicate `releases-public-README.md` is removed in this
+  pack — delete it in the repo too if it is still there.
+- Commit message suggestion:
+  `Quayside public downloads + Device Bridge v1.0.0`
+
+## 2. Secrets check before committing (every time)
+
+- [ ] `install.sh`: `GH_TOKEN` blank, `ADMIN_PW` blank. Token is
+      typed at VM install time, never committed. If a real token was
+      ever in a public file, rotate/revoke it in GitHub Settings →
+      Developer settings — blanking the file does not un-leak it.
+- [ ] `device-bridge/config.json`: camera passwords empty (template).
+      An edited PC config must never be uploaded (web upload ignores
+      `.gitignore`).
+- [ ] No `.env`, keys, database, customer data, unsigned `.qsp`.
+
+## 3. Publish downloads (one combined Latest release)
+
+GitHub `releases/latest/download/<file>` only serves files on the
+release marked **Latest**. So keep **one combined Latest release**
+containing every current asset, e.g. tag `downloads-v2026.12.31`:
+
+1. **Releases → Draft a new release**, tag `downloads-v2026.12.31`,
+   title `Quayside TOS Downloads`.
+2. Attach: `quayside-device-bridge-v1.0.0.zip`, the Desktop
+   installers (from the `client-v*` workflow release), and the
+   current signed `.qsp` if it should be publicly downloadable.
+   (`install.sh` is served from the repo raw link, no asset needed.)
+3. Tick **Set as the latest release**, publish.
+4. Copy the exact Desktop/`.qsp` asset file names into
+   `downloads.json` + `DOWNLOADS.md` + `website-embed.html` if you
+   want direct-file buttons for them; commit that small change.
+5. Test every download link in a private/incognito window (logged
+   out = what customers see).
+
+Alternative if separate product releases are preferred: keep
+`client-v*` / `device-bridge-v*` / `.qsp` releases separate and
+change website + `downloads.json` links to tag URLs
+(`releases/download/<tag>/<file>`, already in `tagged_url`). Do not
+mix: a `latest/download` link to a file that is not on the Latest
+release 404s.
+
+## 4. Device Bridge release
+
+- Source changed? Rebuild zip + SHA first
+  (`python device-bridge/build-zip.py`, update `downloads.json`,
+  commit both), or ask Muse for a new pack.
+- **Actions → Release Device Bridge → Run workflow**, tag
+  `device-bridge-v1.0.0`. It verifies SHA-256, runs both test
+  files, and uploads the zip. Then add that zip to the combined
+  Latest release (step 3) — the workflow deliberately does not mark
+  itself Latest.
+
+## 5. Desktop release
+
+- **Actions → Build & Release Desktop Client → Run workflow**, tag
+  `client-v1.0.0`. Builds Windows/macOS/Linux installers.
+- Installers are unsigned unless signing secrets are configured:
+  expect Windows SmartScreen / macOS Gatekeeper warnings. Note that
+  honestly in the release notes.
+- Add the installers to the combined Latest release (step 3).
+
+## 6. Website downloads page
+
+Paste `website-embed.html` into the site. Buttons link to GitHub
+Releases only — no installer files on the website host. Re-test the
+buttons after every release change.
+
+## 7. Customer PC smoke test (before announcing)
+
+- Office PC: Desktop installs, connects to Cloud/VM.
+- Weighbridge PC: Device Bridge SIMULATE first, then real IND570 —
+  `/weight` kg + stable matches the indicator; camera snapshot test;
+  printer test. Parser-only scale models: verify `raw` frame first.
+- Gate PC: camera snapshot, wedge RFID scan, gate-pass print.
