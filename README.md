@@ -49,7 +49,9 @@ per-user/all-users, role page Office/Weighbridge/Gate-Camera,
 firewall rules for scale listen 15131 + bridge API 8787),
 macOS `.dmg` arm64+x64 (drag to Applications), Linux `.AppImage`
 (portable, run from chosen folder) + `.deb`. Built by GitHub
-Actions matrix from `quayside-desktop-client/`; bridge core is
+Actions from `quayside-desktop-client/` — main workflow
+Windows + Linux, macOS separate optional workflow (mac runner
+queue never blocks a release); bridge core is
 Node (`bridge.js`, ported from the Python bridge, same
 `127.0.0.1:8787` /health /weight /devices contract) running in
 the app main process — **customer PC installs no Python**.

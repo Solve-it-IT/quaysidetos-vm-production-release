@@ -33,6 +33,10 @@ Closing the app window keeps the bridge running in the tray;
 Quit from the tray menu stops it. Auto-start on login is optional
 in the wizard.
 
+macOS note: Mac builds are produced by a separate optional
+workflow and added to the same release when ready; Windows/Linux
+publish first and are never delayed by the macOS runner queue.
+
 Unsigned installers: Windows SmartScreen *More info → Run anyway*;
 macOS Gatekeeper right-click → Open. Verify SHA256SUMS on the release.
 Website buttons: copy `website-embed.html`.

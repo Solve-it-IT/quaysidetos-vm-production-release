@@ -89,8 +89,8 @@ release 404s.
 
 ## 5. Desktop release
 
-- **Actions → Build & Release Desktop Client → Run workflow**, tag
-  `client-v1.0.0`. Builds Windows/macOS/Linux installers.
+- Superseded by step 8 (merged app). Main workflow builds
+  Windows/Linux; macOS is the separate optional workflow.
 - Installers are unsigned unless signing secrets are configured:
   expect Windows SmartScreen / macOS Gatekeeper warnings. Note that
   honestly in the release notes.
@@ -113,13 +113,24 @@ buttons after every release change.
 
 ## 8. Merged Quayside App release (MAIN download, supersedes two installs)
 
-- Hidden workflow file: paste `.github/workflows/release-desktop-client.yml`
-  from `HIDDEN-FILES-GUI.md` (Add file → Create new file, or pencil-edit
-  the existing desktop workflow and replace all content).
-- **Actions → Build & Release Quayside App → Run workflow**, tag
-  `app-v1.0.0`, publish ticked. Matrix builds Windows NSIS Setup +
-  Portable, macOS DMG/zip (arm64+x64), Linux AppImage/deb, runs
-  bridge tests first, attaches `Quayside-*` + `SHA256SUMS-*.txt`.
+- Hidden workflow files: paste BOTH from `HIDDEN-FILES-GUI.md` —
+  replace `.github/workflows/release-desktop-client.yml`
+  (Windows + Linux main) and create
+  `.github/workflows/release-macos-optional.yml` (macOS optional).
+  Delete `.github/workflows/release-device-bridge.yml` if present.
+- **Actions → Build & Release Quayside App (Windows + Linux) →
+  Run workflow**, tag `app-v1.0.0`, publish ticked. Builds Windows
+  NSIS Setup + Portable and Linux AppImage/deb, runs bridge tests
+  first, attaches `Quayside-*` + `SHA256SUMS-*.txt`. NO macOS job —
+  the mac runner queue can never block this release (2026-12-31:
+  Windows/Linux OK, macos-latest stuck waiting for a runner).
+- macOS later, only when wanted: **Actions → Build Quayside
+  macOS (optional) → Run workflow**, enter the same release tag.
+  Pinned `macos-14`, 60-min timeout, manual only. It attaches
+  DMG/zip (arm64+x64) + `SHA256SUMS-macos.txt` to that existing
+  release. Slow queue again? Cancel that run; Windows/Linux
+  release is already out. Then copy mac assets into the combined
+  Latest release if the tag release is not itself Latest.
 - Add those assets to the one combined **Latest** release (step 3)
   so website `latest/download/Quayside-Setup-1.0.0.exe` etc. work.
   Check exact Linux AppImage arch suffix in the release and fix
