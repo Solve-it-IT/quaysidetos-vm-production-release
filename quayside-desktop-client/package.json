@@ -52,7 +52,7 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -63,8 +63,8 @@
       "allowElevation": true,
       "runAfterFinish": true,
       "include": "build/installer.nsh",
-      "installerIcon": "build/icon.png",
-      "uninstallerIcon": "build/icon.png",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
       "artifactName": "Quayside-Setup-${version}.${ext}"
     },
     "mac": {
