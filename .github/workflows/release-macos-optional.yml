@@ -1,1 +1,67 @@
+name: Build Quayside macOS (optional)
 
+# OPTIONAL macOS build. Manual dispatch only — never runs on tag
+# push, so the slow macOS runner queue cannot block the main
+# Windows/Linux release (release-desktop-client.yml).
+# Run this later, when a macOS build is wanted; the .dmg/.zip
+# assets are attached to the EXISTING release tag you enter
+# (same combined Latest release, website buttons unchanged).
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to attach macOS assets to (e.g. app-v1.0.0)'
+        required: true
+        default: 'app-v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: quayside-desktop-client
+        run: npm install
+      - name: Bridge tests (parser + endpoints, simulate)
+        working-directory: quayside-desktop-client
+        run: npm test
+      - name: Build macOS installers (dmg + zip, arm64 + x64)
+        working-directory: quayside-desktop-client
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run build:mac
+      - name: SHA256SUMS
+        shell: bash
+        working-directory: quayside-desktop-client/dist
+        run: |
+          ls -la
+          shasum -a 256 Quayside-* > SHA256SUMS-macos.txt || true
+          cat SHA256SUMS-macos.txt || true
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quayside-app-macos
+          path: |
+            quayside-desktop-client/dist/Quayside-*
+            quayside-desktop-client/dist/SHA256SUMS-*.txt
+          if-no-files-found: error
+      - name: Attach macOS assets to existing release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd quayside-desktop-client/dist
+          if gh release view "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "${{ inputs.tag }}" Quayside-* SHA256SUMS-macos.txt --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            echo "Release ${{ inputs.tag }} not found - creating it (run the main Windows/Linux workflow first next time)."
+            gh release create "${{ inputs.tag }}" Quayside-* SHA256SUMS-macos.txt --repo "$GITHUB_REPOSITORY" --title "Quayside TOS App ${{ inputs.tag }} (Desktop + Device Bridge)" --notes "macOS build (optional workflow). Unsigned: Gatekeeper right-click -> Open first time. Windows/Linux assets are added by the main workflow."
+          fi
