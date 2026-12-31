@@ -17,7 +17,8 @@ combined Latest release containing every file below (see
 | Download | For | File | Link |
 |---|---|---|---|
 | Quayside TOS Desktop (Windows) | Office / weighbridge / gate PC | installer `.exe` from the `client-v*` build (exact name in the release) | [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) |
-| Quayside Device Bridge v1.0.0 | Weighbridge / gate-camera PC | `quayside-device-bridge-v1.0.0.zip` | [Download](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-v1.0.0.zip) |
+| Quayside Device Bridge Setup v1.0.0 (recommended) | Weighbridge / gate-camera PC | `QuaysideDeviceBridge-Setup-v1.0.0.exe` — installer, **no Python needed** | [Download](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/QuaysideDeviceBridge-Setup-v1.0.0.exe) |
+| Quayside Device Bridge v1.0.0 (portable) | Weighbridge / gate-camera PC | `quayside-device-bridge-windows-v1.0.0.zip` — unzip, run `QuaysideDeviceBridge.exe`, **no Python needed** | [Download](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-windows-v1.0.0.zip) |
 | VM installer | Server VM (Ubuntu/Debian) | `install.sh` | [Download](https://raw.githubusercontent.com/Solve-it-IT/quaysidetos-vm-production-release/main/install.sh) |
 | Signed update package | Existing customer VM | `.qsp` (signed name from licence admin) | [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) |
 | Driver guides | Any device PC | `drivers/` in this repo | [drivers/README.md](drivers/README.md) |
@@ -28,8 +29,14 @@ Notes:
   a name that would 404. Once a release is published, copy the exact
   asset names into `downloads.json` (and here) to enable direct
   `latest/download/<file>` buttons on the website.
-- Device Bridge zip SHA-256 is in `downloads.json`; verify after
-  download if your policy requires it.
+- Device Bridge is built by GitHub Actions on Windows
+  (PyInstaller `.exe` + Inno Setup installer); the customer PC does
+  **not** install Python. SHA-256 sums are in `SHA256SUMS.txt` on
+  the release; verify after download if your policy requires it.
+- **Desktop vs Device Bridge:** Desktop (Electron) = user interface;
+  Device Bridge = background device program (Ethernet scale, camera,
+  printer). Weighbridge PC: bridge required, Desktop optional if
+  using Chrome/Edge; both can be installed together.
 - Website buttons: copy `website-embed.html` into the downloads page.
   It links only to GitHub Releases / this repo — no files are hosted
   on the website itself.

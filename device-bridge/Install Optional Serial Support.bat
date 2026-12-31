@@ -1,3 +1,5 @@
+rem NOTE: QuaysideDeviceBridge.exe already includes serial (pyserial) support.
+rem This .bat is ONLY for developer mode running scale_bridge.py.
 @echo off
 title Quayside Device Bridge - optional serial support
 cd /d "%~dp0"

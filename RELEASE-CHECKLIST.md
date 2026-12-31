@@ -13,7 +13,8 @@ Unzip the pack, then **Add file → Upload files** and drag the
 .github/workflows/  device-bridge/  drivers/  quayside-desktop-client/
 .gitignore  LICENSE  README.md  DOWNLOADS.md  downloads.json
 install.sh  website-embed.html  RELEASE-CHECKLIST.md
-quayside-device-bridge-v1.0.0.zip
+(Device Bridge .exe/zip are built by GitHub Actions into Releases -
+no committed customer zip in the repo root any more.)
 ```
 
 - If `.github` does not upload by drag-and-drop, use
@@ -44,7 +45,9 @@ containing every current asset, e.g. tag `downloads-v2026.12.31`:
 
 1. **Releases → Draft a new release**, tag `downloads-v2026.12.31`,
    title `Quayside TOS Downloads`.
-2. Attach: `quayside-device-bridge-v1.0.0.zip`, the Desktop
+2. Attach: `QuaysideDeviceBridge-Setup-v1.0.0.exe` +
+   `quayside-device-bridge-windows-v1.0.0.zip` + `SHA256SUMS.txt`
+   (from the Device Bridge workflow release, step 4), the Desktop
    installers (from the `client-v*` workflow release), and the
    current signed `.qsp` if it should be publicly downloadable.
    (`install.sh` is served from the repo raw link, no asset needed.)
@@ -62,16 +65,27 @@ change website + `downloads.json` links to tag URLs
 mix: a `latest/download` link to a file that is not on the Latest
 release 404s.
 
-## 4. Device Bridge release
+## 4. Device Bridge release (Windows .exe - no Python on customer PC)
 
-- Source changed? Rebuild zip + SHA first
-  (`python device-bridge/build-zip.py`, update `downloads.json`,
-  commit both), or ask Muse for a new pack.
 - **Actions → Release Device Bridge → Run workflow**, tag
-  `device-bridge-v1.0.0`. It verifies SHA-256, runs both test
-  files, and uploads the zip. Then add that zip to the combined
-  Latest release (step 3) — the workflow deliberately does not mark
-  itself Latest.
+  `device-bridge-v1.0.0`, *publish_release* ticked. On a Windows
+  runner it installs PyInstaller + pyserial, runs both test files,
+  builds `QuaysideDeviceBridge.exe`, smoke-tests it with
+  `--simulate` (`/health` + `/weight`), zips it as
+  `quayside-device-bridge-windows-v1.0.0.zip`, builds
+  `QuaysideDeviceBridge-Setup-v1.0.0.exe` with Inno Setup if ISCC is
+  on the runner (fail-soft: zip still publishes; check the run log),
+  writes `SHA256SUMS.txt`, uploads artifacts and attaches all files
+  to the `device-bridge-v1.0.0` release.
+- Then add the Setup `.exe` + windows zip + `SHA256SUMS.txt` to the
+  combined Latest release (step 3) — the workflow deliberately does
+  not mark itself Latest. Copy the SHA-256 values into
+  `downloads.json` if wanted.
+- If the Setup `.exe` is missing (no ISCC on runner): either ship the
+  portable zip only, or compile `device-bridge/installer.iss`
+  manually in Inno Setup 6 on a Windows PC and attach the result.
+- The `.exe` is unsigned: expect SmartScreen *More info → Run
+  anyway* on customer PCs until code signing is added.
 
 ## 5. Desktop release
 

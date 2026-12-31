@@ -6,13 +6,30 @@
   "downloads": [
     {
       "id": "device-bridge",
-      "name": "Quayside Device Bridge (weighbridge / gate-camera PC)",
+      "name": "Quayside Device Bridge for Windows (weighbridge / gate-camera PC, no Python needed)",
       "version": "1.0.0",
-      "file": "quayside-device-bridge-v1.0.0.zip",
-      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-v1.0.0.zip",
-      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/quayside-device-bridge-v1.0.0.zip",
-      "sha256": "389180003f2531eb6d8a89dc9ed93a46c7635fb6e4bb80d8158609b15a4e009d",
-      "status": "included-in-this-pack; attach to Latest release",
+      "file": "quayside-device-bridge-windows-v1.0.0.zip",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/quayside-device-bridge-windows-v1.0.0.zip",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/quayside-device-bridge-windows-v1.0.0.zip",
+      "sha256": null,
+      "status": "built by GitHub Actions (Release Device Bridge workflow); SHA-256 in SHA256SUMS.txt on the release - copy it here after publishing",
+      "for_pc": [
+        "weighbridge",
+        "gate-camera"
+      ],
+      "requires_python": false,
+      "contains": "QuaysideDeviceBridge.exe (PyInstaller, Python+pyserial bundled) + config.example.json + README.md"
+    },
+    {
+      "id": "device-bridge-setup",
+      "name": "Quayside Device Bridge Setup for Windows (installer, no Python needed)",
+      "version": "1.0.0",
+      "file": "QuaysideDeviceBridge-Setup-v1.0.0.exe",
+      "url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/latest/download/QuaysideDeviceBridge-Setup-v1.0.0.exe",
+      "tagged_url": "https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases/download/device-bridge-v1.0.0/QuaysideDeviceBridge-Setup-v1.0.0.exe",
+      "sha256": null,
+      "status": "built by GitHub Actions Inno Setup step when ISCC is on the runner (fail-soft); if absent from the release, use the windows zip instead",
+      "requires_python": false,
       "for_pc": [
         "weighbridge",
         "gate-camera"

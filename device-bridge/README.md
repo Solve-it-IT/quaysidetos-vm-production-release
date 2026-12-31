@@ -11,29 +11,47 @@ ESC/POS printer ◄──TCP 9100─────────────       �
 RFID/barcode ──keyboard-wedge/serial────►      ┘
 ```
 
-Needs **Python 3** (https://www.python.org/downloads/ — tick
-"Add python.exe to PATH"). No packages for Ethernet scale / camera
-snapshot / network printer. Optional: pyserial (serial COM),
-ffmpeg (RTSP stream).
+**Customer PC does NOT install Python.** Download the Setup
+installer or the Windows zip from Releases — `QuaysideDeviceBridge.exe`
+bundles Python and pyserial (serial COM included). Optional:
+ffmpeg (RTSP stream only). The `.py` / `.bat` files in this folder
+are developer source; customers never run them.
 
 ## Install (GUI, no terminal)
 
-1. Download **quayside-device-bridge-v1.0.0.zip** from Releases, unzip
-   to e.g. `C:\Quayside\device-bridge`.
-2. Double-click **Start Quayside Device Bridge.bat**. Keep the black
-   window open. (Old name *Start Quayside Scale Bridge.bat* also works.)
-3. First run: Windows Firewall asks — allow Python on **Private**
-   networks (so the IND570 can reach TCP 15131).
-4. Open **http://127.0.0.1:8787/** — status, config, camera/printer
-   test buttons, RFID scan test box.
-5. Optional auto-start: double-click
-   **Install Auto-Start (Windows startup).bat**.
-6. Test without a scale: **Start Device Bridge SIMULATE (test, no
-   scale).bat**, then check `/weight` changes.
+**Option A — Setup installer (recommended):**
+1. Download **QuaysideDeviceBridge-Setup-v1.0.0.exe** from Releases,
+   run it (admin prompt: installs to Program Files, adds Private
+   firewall rules for TCP 15131/8787).
+2. Tick auto-start if wanted; finish with *Start now* ticked.
+   Config is created at
+   `%ProgramData%\Quayside\DeviceBridge\config.json`.
 
-Unsigned-download note: Windows SmartScreen may warn because this is a
-zip + Python, not a signed installer. Only download from the official
-Quayside GitHub Releases page, then *More info → Run anyway* if shown.
+**Option B — Portable zip:**
+1. Download **quayside-device-bridge-windows-v1.0.0.zip**, unzip to
+   e.g. `C:\Quayside\device-bridge`.
+2. Double-click **QuaysideDeviceBridge.exe**. Keep the black window
+   open. Config is created beside the `.exe` on first run.
+3. First run: Windows Firewall asks — allow on **Private** networks
+   (so the IND570 can reach TCP 15131).
+
+Then open **http://127.0.0.1:8787/** — status, config,
+camera/printer test buttons, RFID scan test box. Running the bridge
+twice is safe: the second copy says it is already running and exits.
+Test without a scale: run `QuaysideDeviceBridge.exe --simulate`
+(portable: Shift+right-click the folder → Open PowerShell here), or
+in developer mode *Start Device Bridge SIMULATE (test, no scale).bat*,
+then check `/weight` changes.
+
+Unsigned-download note: the `.exe` is not code-signed yet, so Windows
+SmartScreen may warn. Only download from the official Quayside GitHub
+Releases page, then *More info → Run anyway* if shown.
+
+**Desktop vs Device Bridge:** Quayside TOS Desktop (Electron) is the
+user-interface app and does **not** include this bridge. Device
+Bridge is the background device program. Weighbridge PC: bridge
+required for Ethernet scale/camera; Desktop optional if using
+Chrome/Edge; both can be installed together.
 
 ## Scale setup
 
@@ -58,10 +76,10 @@ manuals from https://www.mt.com/ (see `../drivers/scales.md`).
   IP:port — IND570 Shared Data Server/SICS **1701**, set
   `connect_command` e.g. `SIR\r\n` for SICS continuous. Also generic
   TCP indicators that stream ASCII.
-- **serial**: COM port (RS-232 / USB-serial). Double-click
-  **Install Optional Serial Support.bat** once (pyserial), set COM
-  port + baud in the GUI, restart bridge. Without pyserial the bridge
-  still runs and `/devices` says exactly that — it does not fake it.
+- **serial**: COM port (RS-232 / USB-serial). The `.exe` already
+  includes pyserial — just set COM port + baud in the GUI and restart
+  the bridge. (Developer `.py` mode only: *Install Optional Serial
+  Support.bat* once.)
 - **off**: camera/printer-only PC.
 
 Protocols (`scale.protocol`: `auto` tries all): MT Continuous/Extended,
@@ -126,13 +144,15 @@ not exposed to the internet; do not port-forward 15131 or 8787.
 
 ## Firewall (if IND570 cannot connect)
 
-Windows Security → Firewall → Allow an app → Python → Private ✓.
+Windows Security → Firewall → Allow an app → QuaysideDeviceBridge → Private ✓
+(Setup installer adds these rules automatically; portable zip asks on first run).
 Or check the first-run prompt was not blocked. Same subnet? PC IP
 fixed (not changing by DHCP)? IND570 Print Client IP = PC IP?
 
 ## Files
 
-`scale_bridge.py` (the bridge, stdlib only) · `config.json` (your
+`QuaysideDeviceBridge.exe` (customer program, Python bundled) ·
+`scale_bridge.py` (developer source the .exe is built from) · `config.json` (your
 settings — keep private) · `config.example.json` (clean reset copy) ·
 `requirements-optional.txt` (pyserial) · `test_bridge.py` (14 parser
 tests) · `test_device_bridge.py` (parsers + mock camera/printer/API).

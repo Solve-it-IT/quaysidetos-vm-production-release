@@ -1,3 +1,5 @@
+rem NOTE: with QuaysideDeviceBridge-Setup.exe, tick "Start automatically"
+rem in the installer instead. This .bat is for the portable zip / .py.
 @echo off
 title Quayside Device Bridge - auto-start
 cd /d "%~dp0"

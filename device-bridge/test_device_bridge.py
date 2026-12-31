@@ -238,7 +238,9 @@ if os.path.exists(manifest):
                              "https://raw.githubusercontent.com/Solve-it-IT/"
                              "quaysidetos-vm-production-release/"))
         for d in m["downloads"])
-        and any(d["id"] == "device-bridge" and d.get("sha256")
+        and any(d["id"] == "device-bridge"
+                and d["file"].endswith(".zip")
+                and d.get("requires_python") is False
                 for d in m["downloads"]))
 else:
     print("SKIP manifest (not in repo layout)")

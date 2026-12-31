@@ -58,8 +58,53 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1.0.0"
-HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG_PATH = os.path.join(HERE, "config.json")
+FROZEN = bool(getattr(sys, "frozen", False))  # PyInstaller .exe build
+# Beside the .exe when frozen (NOT PyInstaller's temp _MEIPASS dir),
+# beside this .py in developer mode.
+HERE = (os.path.dirname(os.path.abspath(sys.executable)) if FROZEN
+        else os.path.dirname(os.path.abspath(__file__)))
+
+
+def _writable_dir(d):
+    try:
+        os.makedirs(d, exist_ok=True)
+        probe = os.path.join(d, ".write-test")
+        with open(probe, "w") as f:
+            f.write("ok")
+        os.remove(probe)
+        return True
+    except Exception:
+        return False
+
+
+def resolve_config_path(explicit=None):
+    """Config location, customer PC needs no Python and no admin rights
+    for the normal case:
+    1. --config / QUAYSIDE_BRIDGE_CONFIG if given
+    2. config.json beside the .exe (portable zip install) if that
+       folder is writable
+    3. %ProgramData%\\Quayside\\DeviceBridge\\config.json (installer
+       puts the .exe in Program Files, which is not user-writable)
+    Developer mode (.py): beside the script, as before."""
+    if explicit:
+        return explicit
+    env = os.environ.get("QUAYSIDE_BRIDGE_CONFIG", "").strip()
+    if env:
+        return env
+    beside = os.path.join(HERE, "config.json")
+    if not FROZEN:
+        return beside
+    if os.path.exists(beside) and _writable_dir(HERE):
+        return beside
+    program_data = os.environ.get("ProgramData") or os.path.join(
+        os.path.expanduser("~"), "AppData", "Local")
+    folder = os.path.join(program_data, "Quayside", "DeviceBridge")
+    if _writable_dir(folder):
+        return os.path.join(folder, "config.json")
+    return beside
+
+
+CONFIG_PATH = resolve_config_path()
 
 DEFAULTS = {
     # --- v32 flat keys (kept for backward compatibility) ---
@@ -149,6 +194,7 @@ def load_config(path=None):
 
 def save_config(cfg, path=None):
     path = path or CONFIG_PATH
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
@@ -1036,14 +1082,43 @@ def make_http(bridge):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Quayside Device Bridge")
     ap.add_argument("--simulate", action="store_true", help="fake weights for testing")
-    ap.add_argument("--config", default=CONFIG_PATH, help="config.json path")
+    ap.add_argument("--config", default=None,
+                    help="config.json path (default: beside the .exe, "
+                         "else %%ProgramData%%\\Quayside\\DeviceBridge)")
+    ap.add_argument("--version", action="store_true", help="print version")
     args = ap.parse_args(argv)
-    cfg = load_config(args.config)
-    bridge = Bridge(cfg, config_path=args.config)
+    if args.version:
+        print(f"Quayside Device Bridge v{VERSION}")
+        return
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleTitleW(
+                "Quayside Device Bridge - keep this window open")
+        except Exception:
+            pass
+    config_path = resolve_config_path(args.config)
+    first_run = not os.path.exists(config_path)
+    cfg = load_config(config_path)
+    if first_run:
+        try:
+            save_config(cfg, config_path)  # seed editable config.json
+        except Exception as e:
+            print(f"[bridge] could not create config ({type(e).__name__})")
+    bridge = Bridge(cfg, config_path=config_path)
     port = int(cfg.get("http_port", 8787))
-    http = ThreadingHTTPServer(("127.0.0.1", port), make_http(bridge))
+    try:
+        http = ThreadingHTTPServer(("127.0.0.1", port), make_http(bridge))
+    except OSError:
+        # Single instance: port already bound = bridge already running.
+        print(f"[bridge] Already running? Port {port} is in use.")
+        print(f"[bridge] Open http://127.0.0.1:{port}/ - if that page "
+              "loads, this second copy is not needed; closing it.")
+        return
     threading.Thread(target=http.serve_forever, daemon=True).start()
-    print(f"[bridge] Quayside Device Bridge v{VERSION}")
+    print(f"[bridge] Quayside Device Bridge v{VERSION}"
+          + (" (simulate)" if args.simulate else ""))
+    print(f"[bridge] Config file: {config_path}")
     print(f"[bridge] GUI/config:  http://127.0.0.1:{port}/")
     print(f"[bridge] Weight JSON: http://127.0.0.1:{port}/weight")
     print("[bridge] Keep this window open. Ctrl+C to stop.")

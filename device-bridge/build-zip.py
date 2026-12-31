@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Rebuild ../quayside-device-bridge-v<version>.zip from this folder
+"""DEVELOPER ONLY / legacy: customers now download the .exe built
+by GitHub Actions (see ../RELEASE-CHECKLIST.md step 4); they never
+install Python or run this. Rebuild ../quayside-device-bridge-v<version>.zip from this folder
 and print the SHA-256 to paste into ../downloads.json.
 
 Run after any device-bridge change, before tagging a release:

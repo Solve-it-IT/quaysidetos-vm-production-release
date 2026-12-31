@@ -17,8 +17,8 @@ is not wanted.)
 | PC type | Download | Then |
 |---|---|---|
 | **Office PC** (users, reports) | **Quayside TOS Desktop** installer from [Releases](https://github.com/Solve-it-IT/quaysidetos-vm-production-release/releases) — or just use the web address in Chrome/Edge | Install, open, enter your Quayside server address (Cloud or VM) |
-| **Weighbridge PC** (scale ± camera ± printer) | Desktop installer **+ Quayside Device Bridge** zip from Releases | Install Desktop; unzip Device Bridge to `C:\Quayside\device-bridge`, double-click *Start Quayside Device Bridge.bat*, configure at http://127.0.0.1:8787/ |
-| **Gate / camera PC** (IP camera, RFID/barcode, gate printer) | Desktop installer **+ Device Bridge** zip | Same as weighbridge; set camera/printer in the bridge GUI. Keyboard-wedge RFID/barcode needs no driver |
+| **Weighbridge PC** (scale ± camera ± printer) | **Quayside Device Bridge** Setup/zip from Releases (**no Python needed**); Desktop installer optional | Run *QuaysideDeviceBridge-Setup* (or unzip the Windows zip and double-click `QuaysideDeviceBridge.exe`), configure at http://127.0.0.1:8787/ |
+| **Gate / camera PC** (IP camera, RFID/barcode, gate printer) | **Device Bridge** Setup/zip (**no Python needed**); Desktop optional | Same as weighbridge; set camera/printer in the bridge GUI. Keyboard-wedge RFID/barcode needs no driver |
 | **Server VM** (Ubuntu/Debian, IT admin) | `install.sh` (this repo) | See VM install below; you need your licence + read-only image pull token from Solve IT |
 | **Existing VM update** | Signed `.qsp` package in Releases | Settings → License & Updates in Quayside (1-click); signature + SHA-256 verified before applying |
 
@@ -45,12 +45,22 @@ Requirements: Ubuntu 22.04+/Debian 12+, 2 CPU, 4 GB RAM minimum
 
 ## Device Bridge (weighbridge / gate PC)
 
-Source + guide in **[device-bridge/](device-bridge/README.md)**;
-ready-to-use zip in Releases. IND570 Ethernet scale (Print Client →
-PC:15131), other scale protocols, IP-camera snapshot/stream,
-ESC/POS network printer, RFID/barcode. Python 3, double-click
-`.bat`, config GUI on localhost. Keep the bridge window open while
-weighing.
+Guide in **[device-bridge/](device-bridge/README.md)**; customer
+download in Releases is **`QuaysideDeviceBridge-Setup-v1.0.0.exe`**
+(installer) or **`quayside-device-bridge-windows-v1.0.0.zip`**
+(portable `.exe`) — **the customer PC does NOT install Python**;
+the `.exe` bundles it. The `.py` files in this repo are developer
+source only. IND570 Ethernet scale (Print Client → PC:15131), other
+scale protocols, IP-camera snapshot/stream, ESC/POS network
+printer, RFID/barcode. Config GUI on localhost; keep the bridge
+window open while weighing.
+
+**Desktop vs Device Bridge — two separate installs.** *Quayside TOS
+Desktop* (Electron) is the user interface app. *Device Bridge* is a
+small background program that talks to local devices (Ethernet
+scale, camera, printer) for the browser/Desktop. A weighbridge PC
+can install both; the bridge is **required** for an Ethernet scale /
+camera, while Desktop is optional if Quayside is used in Chrome/Edge.
 
 ## Desktop client
 

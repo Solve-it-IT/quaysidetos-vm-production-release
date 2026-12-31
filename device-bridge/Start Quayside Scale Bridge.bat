@@ -5,16 +5,25 @@ echo Starting Quayside Device Bridge...
 echo Config page: http://127.0.0.1:8787/
 echo Keep this window open while weighing / using cameras.
 echo.
-where python >nul 2>nul
-if %errorlevel%==0 (
-  python scale_bridge.py
+if exist "QuaysideDeviceBridge.exe" (
+  QuaysideDeviceBridge.exe %*
+) else if exist "..\QuaysideDeviceBridge.exe" (
+  "..\QuaysideDeviceBridge.exe" %*
 ) else (
-  where py >nul 2>nul
+  echo NOTE: QuaysideDeviceBridge.exe not found - developer mode, using Python.
+  echo Customers: download the Windows zip / Setup from GitHub Releases;
+  echo no Python install is needed with the .exe.
+  where python >nul 2>nul
   if %errorlevel%==0 (
-    py scale_bridge.py
+    python scale_bridge.py %*
   ) else (
-    echo Python 3 not found. Install it from https://www.python.org/downloads/
-    echo Tick "Add python.exe to PATH" during install, then try again.
+    where py >nul 2>nul
+    if %errorlevel%==0 (
+      py scale_bridge.py %*
+    ) else (
+      echo No .exe and no Python found. Download
+      echo quayside-device-bridge-windows-v1.0.0.zip from GitHub Releases.
+    )
   )
 )
 echo.
